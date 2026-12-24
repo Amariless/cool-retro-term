@@ -112,7 +112,8 @@ ColumnLayout {
         clip: true
         // As many columns as fit, each at least 200 px wide.
         cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 200)))
-        cellHeight: 204
+        // Height from the content: the 4:3 screen, the name under it and the margins.
+        cellHeight: Math.round((cellWidth - 28) * 0.75) + 56
         model: gallery.versions
 
         delegate: Item {

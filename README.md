@@ -17,8 +17,8 @@ are kept in every file, and this fork is distributed under the same license.
   and it is restored when the window grows again. The shell prompt no longer drifts down
   while resizing, and no blank rows appear between the output and the prompt.
 - **Tabs inside the CRT screen.** The tab bar is drawn in the terminal's own texture, so the
-  screen effects apply to it. Use `+` to add a tab, `×` to close one, and drag a tab to
-  reorder it.
+  screen effects apply to it. Use `+` to add a tab, `×` to close one, and drag the active tab to
+  reorder it (inactive tabs cannot be dragged yet).
 - **Cursor feedback.** The pointer changes shape over tabs, the close and add buttons, the
   empty tab strip, and the text area.
 - **Frameless window** with rounded corners, a custom title bar, and edge resize handles.
