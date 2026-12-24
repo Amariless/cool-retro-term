@@ -23,6 +23,7 @@ import CoolRetroTerm 1.0
 
 import "utils.js" as Utils
 import "crtprofile.js" as CrtProfile
+import "config/versions.js" as Versions
 
 QtObject {
     readonly property string version: appVersion
@@ -304,6 +305,29 @@ QtObject {
         fadeDuration = s.fadeDuration
         fadeIntensity = s.fadeIntensity
         fadeCurve = s.fadeCurve
+    }
+
+    // Versions (config/versions.js). The user's own versions are kept in storage as
+    // crt-profile documents, so they survive restarts and can be read by other tools.
+    function loadUserVersions() {
+        return Versions.parseUserVersions(storage.getSetting("_USER_VERSIONS"))
+    }
+
+    function saveUserVersions(userVersions) {
+        storage.setSetting("_USER_VERSIONS", Versions.serializeUserVersions(userVersions))
+    }
+
+    // Applies a version document. Returns { ok, error, warnings } like importCrtProfileString.
+    function applyVersionDocument(document) {
+        var result = CrtProfile.parseProfile(document)
+        if (result.ok)
+            applyCrtProfile(result.settings)
+        return result
+    }
+
+    // Returns the current look as a version document (same format as an exported profile).
+    function currentLookDocument(name, description) {
+        return JSON.parse(exportCrtProfileString(name, description))
     }
 
     // Returns { ok, error, warnings }. The profile is applied only when it is valid.

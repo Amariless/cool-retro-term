@@ -31,10 +31,10 @@ ApplicationWindow {
     id: configWindow
 
     title: qsTr("Terminal configuration")
-    width: 800
-    height: 580
-    minimumWidth: 620
-    minimumHeight: 420
+    width: 960
+    height: 640
+    minimumWidth: 700
+    minimumHeight: 460
 
     readonly property var sections: Sections.SECTIONS
     property int sectionIndex: 0
@@ -104,7 +104,14 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
 
+            VersionGallery {
+                visible: configWindow.section.kind === "gallery"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+            }
+
             ScrollView {
+                visible: configWindow.section.kind !== "gallery"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -130,14 +137,14 @@ ApplicationWindow {
                 spacing: 8
 
                 Button {
+                    visible: configWindow.section.kind !== "gallery"
                     text: qsTr("Reset section")
                     onClicked: configWindow.resetSection()
                 }
-                Item { Layout.fillWidth: true }
                 Label {
                     text: configWindow.notice
                     elide: Text.ElideRight
-                    Layout.maximumWidth: 260
+                    Layout.fillWidth: true
                 }
                 Button {
                     text: qsTr("Import profile…")

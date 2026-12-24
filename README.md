@@ -7,6 +7,12 @@ are kept in every file, and this fork is distributed under the same license.
 
 ## What this fork changes
 
+- **Version gallery.** The first page of the configuration window lists the built-in versions and
+  your own. One click applies a version; you can save the current look, duplicate, rename, delete your
+  own, or restore the original. See [docs/customizing.md](docs/customizing.md#versions).
+- **Visible configuration button** in the title bar (also Ctrl+, and the right-click menu).
+- **Spanish interface** next to English, chosen from the system language or with `--lang=es`.
+
 - **Resize behaves like a normal terminal.** Text that no longer fits wraps to the next row,
   and it is restored when the window grows again. The shell prompt no longer drifts down
   while resizing, and no blank rows appear between the output and the prompt.

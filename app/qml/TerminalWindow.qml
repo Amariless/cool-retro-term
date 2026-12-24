@@ -258,8 +258,6 @@ ApplicationWindow {
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
-            opacity: barHover.hovered ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: 150 } }
 
             // Configuración
             Item {
@@ -274,7 +272,7 @@ ApplicationWindow {
                             width: 12
                             height: 1
                             color: appSettings.fontColor
-                            opacity: configArea.containsMouse ? 1.0 : 0.55
+                            opacity: configArea.containsMouse ? 1.0 : 0.6
                         }
                     }
                 }
@@ -282,12 +280,18 @@ ApplicationWindow {
                     id: configArea
                     anchors.fill: parent
                     hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: showconfigAction.trigger()
                 }
+                ToolTip.visible: configArea.containsMouse
+                ToolTip.delay: 500
+                ToolTip.text: qsTr("Configuration (Ctrl+,)")
             }
 
             // Minimizar
             Item {
+                opacity: barHover.hovered ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 150 } }
                 width: 12
                 height: 12
                 Rectangle {
@@ -308,6 +312,8 @@ ApplicationWindow {
 
             // Maximizar / restaurar
             Item {
+                opacity: barHover.hovered ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 150 } }
                 width: 12
                 height: 12
                 Rectangle {
@@ -329,6 +335,8 @@ ApplicationWindow {
 
             // Cerrar
             Item {
+                opacity: barHover.hovered ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 150 } }
                 width: 12
                 height: 12
                 Rectangle {

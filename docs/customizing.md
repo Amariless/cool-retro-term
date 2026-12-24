@@ -93,6 +93,40 @@ The configuration code can be used by itself:
 
 The profile code and the window are separate, so you can use one without the other.
 
+## Versions
+
+The first page of the configuration window is the version gallery. The files involved:
+
+| File | Role |
+|---|---|
+| `app/qml/config/versions.js` | Built-in versions and the rules for user versions (save, duplicate, rename, delete). Pure JavaScript, no Qt. |
+| `app/qml/config/VersionGallery.qml` | The gallery page: cards, buttons, name and delete dialogs. |
+| `tests/versions_test.js` | Checks the built-in versions and the user version rules (`node tests/versions_test.js`). |
+
+A version is a crt-profile document (see `docs/profile-format.md`). Built-in versions live in
+`BUILTIN_VERSIONS`; to add one, add a `version(...)` entry with a unique id. User versions are
+stored as a JSON list under the storage key `_USER_VERSIONS`, through
+`appSettings.loadUserVersions()` and `appSettings.saveUserVersions()`. Applying a version is
+`appSettings.applyVersionDocument(document)`, which reads the document with `crtprofile.js`.
+
+To remove the gallery, delete its entry (`kind: "gallery"`) from `sections.js`.
+
+## Translations
+
+The interface is in English, with a Spanish translation in `app/translations/cool-retro-term_es.ts`.
+The compiled file `cool-retro-term_es.qm` is built into the resources, and `main.cpp` loads it
+when the system language starts with `es`. `--lang=es` or `--lang=en` overrides it.
+
+Strings are marked with `qsTr("...")`, also inside `sections.js`. After changing them, regenerate the
+translation file and compile it (run from `app/`):
+
+```bash
+lupdate -no-obsolete qml/config/*.qml qml/config/sections.js qml/TerminalWindow.qml -ts translations/cool-retro-term_es.ts -source-language en -target-language es
+lrelease translations/cool-retro-term_es.ts -qm translations/cool-retro-term_es.qm
+```
+
+Then fill the new entries in the `.ts` file (or with Qt Linguist) and run `lrelease` again.
+
 ## Licence
 
 This directory is part of cool-retro-term and is licensed under GPL-3.0, like the rest

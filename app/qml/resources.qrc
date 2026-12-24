@@ -28,6 +28,8 @@
         <file>config/ConfigWindow.qml</file>
         <file>config/ConfigParam.qml</file>
         <file>config/sections.js</file>
+        <file>config/versions.js</file>
+        <file>config/VersionGallery.qml</file>
         <file>images/allNoise512.png</file>
         <file>fonts/fixedsys-excelsior/FSEX301-L2.ttf</file>
         <file>fonts/cozette/CozetteVector.ttf</file>
@@ -120,5 +122,6 @@
         <file>fonts/oldschool-pc-fonts/PxPlus_IBM_EGA_8x8.ttf</file>
         <file>fonts/oldschool-pc-fonts/PxPlus_IBM_VGA8.ttf</file>
         <file>fonts/oldschool-pc-fonts/PxPlus_IBM_VGA_8x16.ttf</file>
+        <file alias="translations/cool-retro-term_es.qm">../translations/cool-retro-term_es.qm</file>
     </qresource>
 </RCC>

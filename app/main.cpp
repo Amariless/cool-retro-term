@@ -7,6 +7,8 @@
 #include <QDir>
 
 #include <QtWidgets/QApplication>
+#include <QTranslator>
+#include <QLocale>
 #include <QIcon>
 #include <QQuickStyle>
 #include <QtQml/qqml.h>
@@ -89,6 +91,18 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("cool-retro-term"));
     app.setOrganizationDomain(QStringLiteral("cool-retro-term"));
     app.setApplicationVersion(appVersion);
+
+    // Interface language: the system language when a translation exists (Spanish is
+    // included), English otherwise. "--lang=es" (or "--lang=en") overrides it.
+    QTranslator translator;
+    QString uiLanguage = QLocale::system().name().left(2);
+    for (int i = 1; i < argc; ++i) {
+        const QString arg = QString::fromLocal8Bit(argv[i]);
+        if (arg.startsWith(QStringLiteral("--lang=")))
+            uiLanguage = arg.mid(7);
+    }
+    if (translator.load(QStringLiteral(":/translations/cool-retro-term_%1.qm").arg(uiLanguage)))
+        app.installTranslator(&translator);
 
     KDSingleApplication singleApp(QStringLiteral("cool-retro-term-custom"));
 

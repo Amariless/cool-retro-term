@@ -35,117 +35,127 @@
 //   unit     shown after the value, e.g. "px" or "/s"
 //   default  value restored by the reset button (the built-in Default Amber profile)
 //   hint     one short sentence shown under the label
+//
+// A section with kind "gallery" shows the version gallery instead of controls.
 
 var SECTIONS = [
     {
+        // Gallery page (see VersionGallery.qml). It has no parameters of its own.
+        id: "versions",
+        kind: "gallery",
+        title: qsTr("Versions"),
+        description: qsTr("Pick a look with one click, or save your own."),
+        params: []
+    },
+    {
         id: "colors",
-        title: "Colours",
-        description: "Colours of the text, the background and the frame, and how the picture is tuned.",
+        title: qsTr("Colours"),
+        description: qsTr("Colours of the text, the background and the frame, and how the picture is tuned."),
         params: [
-            { key: "_fontColor", label: "Text colour", type: "color", default: "#ff8100",
-              hint: "The colour of the text." },
-            { key: "_backgroundColor", label: "Background", type: "color", default: "#000000",
-              hint: "The colour behind the text." },
-            { key: "_frameColor", label: "Frame colour", type: "color", default: "#cfcfcf",
-              hint: "The colour of the monitor frame." },
-            { key: "saturationColor", label: "Saturation", type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
-              hint: "How strong the colour of the text is." },
-            { key: "contrast", label: "Contrast", type: "number", min: 0, max: 1, step: 0.01, default: 0.8,
-              hint: "Difference between text and background." },
-            { key: "chromaColor", label: "Chroma", type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
-              hint: "How much the text follows the colour of the source pixels." },
-            { key: "rgbShift", label: "RGB shift", type: "number", min: 0, max: 1, step: 0.01, default: 0,
-              hint: "Splits red and blue sideways." },
-            { key: "brightness", label: "Brightness", type: "number", min: 0, max: 1, step: 0.01, default: 0.5,
-              hint: "Overall brightness; 0.5 is neutral." }
+            { key: "_fontColor", label: qsTr("Text colour"), type: "color", default: "#ff8100",
+              hint: qsTr("The colour of the text.") },
+            { key: "_backgroundColor", label: qsTr("Background"), type: "color", default: "#000000",
+              hint: qsTr("The colour behind the text.") },
+            { key: "_frameColor", label: qsTr("Frame colour"), type: "color", default: "#cfcfcf",
+              hint: qsTr("The colour of the monitor frame.") },
+            { key: "saturationColor", label: qsTr("Saturation"), type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
+              hint: qsTr("How strong the colour of the text is.") },
+            { key: "contrast", label: qsTr("Contrast"), type: "number", min: 0, max: 1, step: 0.01, default: 0.8,
+              hint: qsTr("Difference between text and background.") },
+            { key: "chromaColor", label: qsTr("Chroma"), type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
+              hint: qsTr("How much the text follows the colour of the source pixels.") },
+            { key: "rgbShift", label: qsTr("RGB shift"), type: "number", min: 0, max: 1, step: 0.01, default: 0,
+              hint: qsTr("Splits red and blue sideways.") },
+            { key: "brightness", label: qsTr("Brightness"), type: "number", min: 0, max: 1, step: 0.01, default: 0.5,
+              hint: qsTr("Overall brightness; 0.5 is neutral.") }
         ]
     },
     {
         id: "screen",
-        title: "Screen",
-        description: "The shape of the glass, the frame and the glow.",
+        title: qsTr("Screen"),
+        description: qsTr("The shape of the glass, the frame and the glow."),
         params: [
-            { key: "screenCurvature", label: "Curvature", type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
-              hint: "How much the glass bends. 0 is flat." },
-            { key: "_screenRadius", label: "Corner radius", type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
-              hint: "Roundness of the screen corners." },
-            { key: "_margin", label: "Margin", type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
-              hint: "Empty space between the frame and the text." },
-            { key: "windowOpacity", label: "Window opacity", type: "number", min: 0, max: 1, step: 0.01, default: 1,
-              hint: "1 is opaque." },
-            { key: "_frameSize", label: "Frame size", type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
-              hint: "Thickness of the frame." },
-            { key: "_frameShininess", label: "Frame shine", type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
-              hint: "Reflection on the frame." },
-            { key: "ambientLight", label: "Ambient light", type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
-              hint: "Light from the room reflected on the glass." },
-            { key: "bloom", label: "Bloom", type: "number", min: 0, max: 1, step: 0.01, default: 0.6,
-              hint: "Soft glow around bright text." }
+            { key: "screenCurvature", label: qsTr("Curvature"), type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
+              hint: qsTr("How much the glass bends. 0 is flat.") },
+            { key: "_screenRadius", label: qsTr("Corner radius"), type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
+              hint: qsTr("Roundness of the screen corners.") },
+            { key: "_margin", label: qsTr("Margin"), type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
+              hint: qsTr("Empty space between the frame and the text.") },
+            { key: "windowOpacity", label: qsTr("Window opacity"), type: "number", min: 0, max: 1, step: 0.01, default: 1,
+              hint: qsTr("1 is opaque.") },
+            { key: "_frameSize", label: qsTr("Frame size"), type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
+              hint: qsTr("Thickness of the frame.") },
+            { key: "_frameShininess", label: qsTr("Frame shine"), type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
+              hint: qsTr("Reflection on the frame.") },
+            { key: "ambientLight", label: qsTr("Ambient light"), type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
+              hint: qsTr("Light from the room reflected on the glass.") },
+            { key: "bloom", label: qsTr("Bloom"), type: "number", min: 0, max: 1, step: 0.01, default: 0.6,
+              hint: qsTr("Soft glow around bright text.") }
         ]
     },
     {
         id: "lines",
-        title: "Lines",
-        description: "Dark lines between text rows, and the band of light that moves down the screen.",
+        title: qsTr("Lines"),
+        description: qsTr("Dark lines between text rows, and the band of light that moves down the screen."),
         params: [
-            { key: "rasterization", label: "Line type", type: "enum", default: 0,
-              options: ["None", "Scanlines", "Pixels", "Subpixels", "Modern (font set)"],
-              hint: "Modern only changes the font set; it draws no lines." },
-            { key: "scanlineIntensity", label: "Line strength", type: "number", min: 0, max: 1, step: 0.01, default: 1,
-              hint: "How dark the lines are." },
-            { key: "scanlineSpacing", label: "Line spacing", type: "number", min: 0.5, max: 4, step: 0.05, default: 1,
-              unit: "px", hint: "Distance between lines, in virtual pixels." },
-            { key: "glowingLine", label: "Sweep brightness", type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
-              hint: "How bright the moving band is." },
-            { key: "sweepThickness", label: "Sweep width", type: "number", min: 10, max: 400, step: 1, default: 120,
-              unit: "px", hint: "Width of the moving band." },
-            { key: "sweepSpeed", label: "Sweep speed", type: "number", min: 0, max: 2, step: 0.01, default: 0.15,
-              unit: "/s", hint: "Sweeps per second. 0 stops the band." },
-            { key: "sweepUp", label: "Sweep upwards", type: "bool", default: false,
-              hint: "Moves the band up instead of down." }
+            { key: "rasterization", label: qsTr("Line type"), type: "enum", default: 0,
+              options: [qsTr("None"), qsTr("Scanlines"), qsTr("Pixels"), qsTr("Subpixels"), qsTr("Modern (font set)")],
+              hint: qsTr("Modern only changes the font set; it draws no lines.") },
+            { key: "scanlineIntensity", label: qsTr("Line strength"), type: "number", min: 0, max: 1, step: 0.01, default: 1,
+              hint: qsTr("How dark the lines are.") },
+            { key: "scanlineSpacing", label: qsTr("Line spacing"), type: "number", min: 0.5, max: 4, step: 0.05, default: 1,
+              unit: "px", hint: qsTr("Distance between lines, in virtual pixels.") },
+            { key: "glowingLine", label: qsTr("Sweep brightness"), type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
+              hint: qsTr("How bright the moving band is.") },
+            { key: "sweepThickness", label: qsTr("Sweep width"), type: "number", min: 10, max: 400, step: 1, default: 120,
+              unit: "px", hint: qsTr("Width of the moving band.") },
+            { key: "sweepSpeed", label: qsTr("Sweep speed"), type: "number", min: 0, max: 2, step: 0.01, default: 0.15,
+              unit: "/s", hint: qsTr("Sweeps per second. 0 stops the band.") },
+            { key: "sweepUp", label: qsTr("Sweep upwards"), type: "bool", default: false,
+              hint: qsTr("Moves the band up instead of down.") }
         ]
     },
     {
         id: "fade",
-        title: "Fade",
-        description: "How long a letter leaves a ghost after it changes.",
+        title: qsTr("Fade"),
+        description: qsTr("How long a letter leaves a ghost after it changes."),
         params: [
-            { key: "burnIn", label: "Ghost amount", type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
-              hint: "0 turns the ghost off." },
-            { key: "fadeDuration", label: "Fade duration", type: "number", min: 0, max: 5, step: 0.05, default: 0,
-              unit: "s", hint: "0 means automatic, from the ghost amount." },
-            { key: "fadeIntensity", label: "Ghost brightness", type: "number", min: 0, max: 1, step: 0.01, default: 1,
-              hint: "How bright the ghost is." },
-            { key: "fadeCurve", label: "Fade curve", type: "number", min: 0.25, max: 4, step: 0.05, default: 1,
-              hint: "1 is linear; above 1 the ghost lingers and then drops." }
+            { key: "burnIn", label: qsTr("Ghost amount"), type: "number", min: 0, max: 1, step: 0.01, default: 0.3,
+              hint: qsTr("0 turns the ghost off.") },
+            { key: "fadeDuration", label: qsTr("Fade duration"), type: "number", min: 0, max: 5, step: 0.05, default: 0,
+              unit: "s", hint: qsTr("0 means automatic, from the ghost amount.") },
+            { key: "fadeIntensity", label: qsTr("Ghost brightness"), type: "number", min: 0, max: 1, step: 0.01, default: 1,
+              hint: qsTr("How bright the ghost is.") },
+            { key: "fadeCurve", label: qsTr("Fade curve"), type: "number", min: 0.25, max: 4, step: 0.05, default: 1,
+              hint: qsTr("1 is linear; above 1 the ghost lingers and then drops.") }
         ]
     },
     {
         id: "motion",
-        title: "Noise and motion",
-        description: "Static, flicker, sync problems and jitter.",
+        title: qsTr("Noise and motion"),
+        description: qsTr("Static, flicker, sync problems and jitter."),
         params: [
-            { key: "staticNoise", label: "Static", type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
-              hint: "Amount of static noise." },
-            { key: "flickering", label: "Flicker", type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
-              hint: "Brightness flicker." },
-            { key: "horizontalSync", label: "Horizontal sync", type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
-              hint: "Horizontal instability of the picture." },
-            { key: "jitter", label: "Jitter", type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
-              hint: "Small random displacement of the text." }
+            { key: "staticNoise", label: qsTr("Static"), type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
+              hint: qsTr("Amount of static noise.") },
+            { key: "flickering", label: qsTr("Flicker"), type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
+              hint: qsTr("Brightness flicker.") },
+            { key: "horizontalSync", label: qsTr("Horizontal sync"), type: "number", min: 0, max: 1, step: 0.01, default: 0.1,
+              hint: qsTr("Horizontal instability of the picture.") },
+            { key: "jitter", label: qsTr("Jitter"), type: "number", min: 0, max: 1, step: 0.01, default: 0.2,
+              hint: qsTr("Small random displacement of the text.") }
         ]
     },
     {
         id: "text",
-        title: "Text",
-        description: "Spacing and the cursor.",
+        title: qsTr("Text"),
+        description: qsTr("Spacing and the cursor."),
         params: [
-            { key: "fontWidth", label: "Character width", type: "number", min: 0.1, max: 4, step: 0.01, default: 1,
-              hint: "Multiplier of the font's natural width." },
-            { key: "lineSpacing", label: "Line height", type: "number", min: -4, max: 40, step: 0.05, default: 0.1,
-              unit: "px", hint: "Extra space between text lines." },
-            { key: "blinkingCursor", label: "Blinking cursor", type: "bool", default: false,
-              hint: "Whether the cursor blinks." }
+            { key: "fontWidth", label: qsTr("Character width"), type: "number", min: 0.1, max: 4, step: 0.01, default: 1,
+              hint: qsTr("Multiplier of the font's natural width.") },
+            { key: "lineSpacing", label: qsTr("Line height"), type: "number", min: -4, max: 40, step: 0.05, default: 0.1,
+              unit: "px", hint: qsTr("Extra space between text lines.") },
+            { key: "blinkingCursor", label: qsTr("Blinking cursor"), type: "bool", default: false,
+              hint: qsTr("Whether the cursor blinks.") }
         ]
     }
 ];

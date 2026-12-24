@@ -2,6 +2,8 @@
 // Run with: node tests/sections_test.js
 "use strict";
 var assert = require("assert");
+// In the application qsTr comes from Qt; here strings pass through unchanged.
+global.qsTr = function (text) { return text; };
 var fs = require("fs");
 var path = require("path");
 var root = path.join(__dirname, "..");
@@ -30,7 +32,7 @@ test("sections have unique ids and at least one parameter each", function () {
     assert.strictEqual(new Set(ids).size, ids.length, "duplicate section id");
     sections.forEach(function (s) {
         assert.ok(s.title && s.description, s.id + " needs a title and description");
-        assert.ok(s.params.length > 0, s.id + " has no parameters");
+        assert.ok(s.kind === "gallery" || s.params.length > 0, s.id + " has no parameters");
     });
 });
 
