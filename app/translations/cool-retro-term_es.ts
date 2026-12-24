@@ -16,7 +16,7 @@
     <message>
         <location filename="../qml/AboutDialog.qml" line="80"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cerrar</translation>
     </message>
     <message>
         <location filename="../qml/AboutDialog.qml" line="103"/>
@@ -570,67 +570,66 @@
 <context>
     <name>VersionGallery</name>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="56"/>
+        <location filename="../qml/config/VersionGallery.qml" line="58"/>
         <source>Applied: %1</source>
         <translation>Aplicado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="73"/>
+        <location filename="../qml/config/VersionGallery.qml" line="75"/>
         <source>Saved as %1</source>
         <translation>Guardado como %1</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="87"/>
+        <location filename="../qml/config/VersionGallery.qml" line="89"/>
         <source>Duplicated as %1</source>
         <translation>Duplicado como %1</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="96"/>
+        <location filename="../qml/config/VersionGallery.qml" line="98"/>
         <source>Renamed</source>
         <translation>Renombrado</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="108"/>
+        <location filename="../qml/config/VersionGallery.qml" line="110"/>
         <source>Deleted %1</source>
         <translation>Borrado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="116"/>
+        <location filename="../qml/config/VersionGallery.qml" line="118"/>
         <source>Reset: %1</source>
         <translation>Restablecido: %1</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="120"/>
         <source>Click a theme to apply it. Each theme keeps the changes you make while it is in use.</source>
-        <translation>Haz clic en un tema para aplicarlo. Cada tema conserva los cambios que haces mientras lo usas.</translation>
+        <translation type="vanished">Haz clic en un tema para aplicarlo. Cada tema conserva los cambios que haces mientras lo usas.</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="228"/>
+        <location filename="../qml/config/VersionGallery.qml" line="223"/>
         <source>In use</source>
         <translation>En uso</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="242"/>
+        <location filename="../qml/config/VersionGallery.qml" line="237"/>
         <source>Changed</source>
         <translation>Modificado</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="288"/>
+        <location filename="../qml/config/VersionGallery.qml" line="283"/>
         <source>Reset theme</source>
         <translation>Restablecer tema</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="307"/>
+        <location filename="../qml/config/VersionGallery.qml" line="302"/>
         <source>Save the current look as a theme</source>
         <translation>Guardar el aspecto actual como tema</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="307"/>
+        <location filename="../qml/config/VersionGallery.qml" line="302"/>
         <source>Rename theme</source>
         <translation>Renombrar tema</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="336"/>
+        <location filename="../qml/config/VersionGallery.qml" line="331"/>
         <source>Delete theme</source>
         <translation>Eliminar tema</translation>
     </message>
@@ -639,22 +638,22 @@
         <translation type="vanished">Haz clic en una versión para aplicarla. Las versiones integradas se pueden duplicar, pero no cambiar.</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="263"/>
+        <location filename="../qml/config/VersionGallery.qml" line="258"/>
         <source>Save as…</source>
         <translation>Guardar como…</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="270"/>
+        <location filename="../qml/config/VersionGallery.qml" line="265"/>
         <source>Duplicate</source>
         <translation>Duplicar</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="275"/>
+        <location filename="../qml/config/VersionGallery.qml" line="270"/>
         <source>Rename…</source>
         <translation>Renombrar…</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="283"/>
+        <location filename="../qml/config/VersionGallery.qml" line="278"/>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
@@ -671,7 +670,7 @@
         <translation type="vanished">Renombrar versión</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="324"/>
+        <location filename="../qml/config/VersionGallery.qml" line="319"/>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
@@ -680,7 +679,7 @@
         <translation type="vanished">Borrar versión</translation>
     </message>
     <message>
-        <location filename="../qml/config/VersionGallery.qml" line="341"/>
+        <location filename="../qml/config/VersionGallery.qml" line="336"/>
         <source>Delete &quot;%1&quot;? This cannot be undone.</source>
         <translation>¿Borrar «%1»? No se puede deshacer.</translation>
     </message>
@@ -1162,42 +1161,42 @@
 <context>
     <name>versions</name>
     <message>
-        <location filename="../qml/config/versions.js" line="744"/>
+        <location filename="../qml/config/versions.js" line="745"/>
         <source>Default Amber</source>
         <translation>Ámbar por defecto</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="745"/>
+        <location filename="../qml/config/versions.js" line="746"/>
         <source>Amber Monitor</source>
         <translation>Monitor ámbar</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="746"/>
+        <location filename="../qml/config/versions.js" line="747"/>
         <source>Green Phosphor Monitor</source>
         <translation>Monitor de fósforo verde</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="747"/>
+        <location filename="../qml/config/versions.js" line="748"/>
         <source>Colour Television</source>
         <translation>Televisión en color</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="748"/>
+        <location filename="../qml/config/versions.js" line="749"/>
         <source>Worn Television</source>
         <translation>Televisor desgastado</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="749"/>
+        <location filename="../qml/config/versions.js" line="750"/>
         <source>Long Persistence</source>
         <translation>Persistencia larga</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="750"/>
+        <location filename="../qml/config/versions.js" line="751"/>
         <source>Clean LCD</source>
         <translation>LCD limpio</translation>
     </message>
     <message>
-        <location filename="../qml/config/versions.js" line="756"/>
+        <location filename="../qml/config/versions.js" line="757"/>
         <source> (copy)</source>
         <translation> (copia)</translation>
     </message>

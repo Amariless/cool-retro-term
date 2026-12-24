@@ -118,13 +118,6 @@ ColumnLayout {
         notice = result.ok ? qsTr("Reset: %1").arg(Versions.displayName(selected)) : result.error
     }
 
-    Label {
-        text: qsTr("Click a theme to apply it. Each theme keeps the changes you make while it is in use.")
-        wrapMode: Text.WordWrap
-        opacity: 0.75
-        Layout.fillWidth: true
-    }
-
     GridView {
         id: grid
         Layout.fillWidth: true
