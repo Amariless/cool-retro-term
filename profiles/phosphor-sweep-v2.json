@@ -1,0 +1,40 @@
+{
+  "format": "crt-profile",
+  "formatVersion": 2,
+  "name": "Phosphor Sweep",
+  "description": "Green phosphor with fine lines, a slow upward sweep and a long, soft ghost fade.",
+  "parameters": {
+    "background": "#021407",
+    "text": "#39ff7a",
+    "frame": "#1c1c1c",
+    "curvature": 0.25,
+    "cornerRadius": 0.3,
+    "margin": 0.5,
+    "windowOpacity": 1.0,
+    "brightness": 0.5,
+    "contrast": 0.85,
+    "ambientLight": 0.25,
+    "bloom": 0.6,
+    "saturation": 0.2,
+    "chroma": 0.1,
+    "rgbShift": 0.0,
+    "staticNoise": 0.05,
+    "flicker": 0.05,
+    "horizontalSync": 0.02,
+    "jitter": 0.05,
+    "burnIn": 0.5,
+    "frameSize": 0.15,
+    "frameShine": 0.2,
+    "font": { "source": "bundled", "name": "Monospace" },
+    "fontWidth": 1.0,
+    "lineSpacing": 0,
+    "blinkingCursor": false,
+    "lines": {
+      "type": "scanline",
+      "intensity": 0.6,
+      "spacing": 1.5,
+      "sweep": { "intensity": 0.3, "thickness": 200, "speed": 0.05, "direction": "up" }
+    },
+    "fade": { "duration": 2.5, "intensity": 0.8, "curve": 1.6 }
+  }
+}

@@ -44,6 +44,14 @@ layout(std140, binding = 0) uniform ubuf {
     float frameShininess;
     float frameSize;
     float bloom;
+    // Lines and fade (profile format version 2). Defaults reproduce the original look.
+    float scanlineIntensity;   // 1.0: strength of the dark lines
+    float scanlineSpacing;     // 1.0: period of the lines, in virtual pixels
+    float sweepThickness;      // 120.0: width of the sweeping band, in virtual pixels
+    float sweepSpeed;          // 0.15: sweeps per second
+    float sweepDirection;      // 1.0 down, -1.0 up
+    float fadeIntensity;       // 1.0: strength of the burn-in ghost
+    float fadeCurve;           // 1.0: exponent of the ghost fade (1.0 is linear)
 };
 
 layout(binding = 0) uniform sampler2D noiseSource;
@@ -78,7 +86,7 @@ vec3 applyRasterization(vec2 screenCoords, vec3 texel, vec2 virtualRes, float in
     vec3 pixelHigh = ((1.0 + BRIGHTBOOST) - (0.2 * texel)) * texel;
     vec3 pixelLow  = ((1.0 - INTENSITY) + (0.1 * texel)) * texel;
 
-    vec2 coords = fract(screenCoords * virtualRes) * 2.0 - vec2(1.0);
+    vec2 coords = fract(screenCoords * virtualRes / scanlineSpacing) * 2.0 - vec2(1.0);
     float mask = 1.0 - abs(coords.y);
 
     vec3 rasterizationColor = mix(pixelLow, pixelHigh, mask);
@@ -87,7 +95,7 @@ vec3 applyRasterization(vec2 screenCoords, vec3 texel, vec2 virtualRes, float in
     vec3 pixelHigh = ((1.0 + BRIGHTBOOST) - (0.2 * texel)) * texel;
     vec3 pixelLow  = ((1.0 - INTENSITY) + (0.1 * texel)) * texel;
 
-    vec2 coords = fract(screenCoords * virtualRes) * 2.0 - vec2(1.0);
+    vec2 coords = fract(screenCoords * virtualRes / scanlineSpacing) * 2.0 - vec2(1.0);
     coords = coords * coords;
     float mask = 1.0 - coords.x - coords.y;
 
@@ -105,7 +113,7 @@ vec3 applyRasterization(vec2 screenCoords, vec3 texel, vec2 virtualRes, float in
     vec3 pixelHigh = ((1.0 + BRIGHTBOOST) - (0.2 * result)) * result;
     vec3 pixelLow  = ((1.0 - INTENSITY) + (0.1 * result)) * result;
 
-    vec2 coords = fract(screenCoords * virtualRes) * 2.0 - vec2(1.0);
+    vec2 coords = fract(screenCoords * virtualRes / scanlineSpacing) * 2.0 - vec2(1.0);
     float mask = 1.0 - abs(coords.y);
 
     vec3 rasterizationColor = mix(pixelLow, pixelHigh, mask);
@@ -117,7 +125,8 @@ vec3 applyRasterization(vec2 screenCoords, vec3 texel, vec2 virtualRes, float in
 }
 
 float randomPass(vec2 coords){
-    return fract(smoothstep(-120.0, 0.0, coords.y - (virtualResolution.y + 120.0) * fract(time * 0.15)));
+    float y = (sweepDirection > 0.0) ? coords.y : virtualResolution.y - coords.y;
+    return fract(smoothstep(-sweepThickness, 0.0, y - (virtualResolution.y + sweepThickness) * fract(time * sweepSpeed)));
 }
 
 vec3 convertWithChroma(vec3 inColor) {
@@ -161,12 +170,13 @@ void main() {
 #if CRT_BURN_IN == 1
     vec4 txt_blur = texture(burnInSource, staticCoords);
     float blurDecay = clamp((time - burnInLastUpdate) * burnInTime, 0.0, 1.0);
-    vec3 burnInColor = 0.65 * (txt_blur.rgb - vec3(blurDecay)) * (1.0 - txt_blur.a);
+    blurDecay = pow(blurDecay, fadeCurve);
+    vec3 burnInColor = 0.65 * fadeIntensity * (txt_blur.rgb - vec3(blurDecay)) * (1.0 - txt_blur.a);
     txt_color = max(txt_color, burnInColor);
 #endif
 
     txt_color += vec3(color);
-    txt_color = applyRasterization(staticCoords, txt_color, virtualResolution, rasterizationIntensity);
+    txt_color = applyRasterization(staticCoords, txt_color, virtualResolution, rasterizationIntensity * scanlineIntensity);
 
     vec3 finalColor = convertWithChroma(txt_color);
     float brightness = mix(1.0, vBrightness, step(0.0, flickering));

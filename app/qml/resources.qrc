@@ -24,6 +24,7 @@
         <file>TerminalTabs.qml</file>
         <file>images/crt256.png</file>
         <file>utils.js</file>
+        <file>crtprofile.js</file>
         <file>images/allNoise512.png</file>
         <file>fonts/fixedsys-excelsior/FSEX301-L2.ttf</file>
         <file>fonts/cozette/CozetteVector.ttf</file>

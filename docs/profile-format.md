@@ -1,22 +1,24 @@
-# CRT profile format, version 1
+# CRT profile format
 
 A CRT profile is a JSON file that describes how a terminal screen looks: colours,
-curvature, scanlines, noise and the other effects. The format does not depend on Qt
+curvature, lines, noise, fade and the other effects. The format does not depend on Qt
 or on any shader language, so any application can read a profile and draw it with
 its own renderer.
 
-This document is the specification. It does not copy code from the cool-retro-term
-shaders. Implementations are free to draw the effects however they like, as long as
-they respect the names, units and ranges here.
+Current version: **2**. Version 2 reads version 1 files, and version 1 readers can
+read version 2 files that do not use the new keys (see Compatibility).
+
+This document describes behaviour and units. It does not copy shader code. The shader
+source lives in `app/shaders/` and is licensed under GPL-3.0.
 
 ## File layout
 
 ```json
 {
   "format": "crt-profile",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "name": "Amber Monitor",
-  "description": "Amber phosphor on a 1980s monochrome monitor.",
+  "description": "Amber phosphor on a monochrome monitor.",
   "parameters": {
     "...": "..."
   }
@@ -26,21 +28,24 @@ they respect the names, units and ranges here.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `format` | string | yes | Always `"crt-profile"`. |
-| `formatVersion` | integer | yes | `1` for this specification. |
+| `formatVersion` | integer | yes | `1` or `2`. |
 | `name` | string | yes | Human-readable name. Keep it under 64 characters. |
 | `description` | string | no | Short free text. |
-| `parameters` | object | yes | The settings listed below. Missing keys take the default value. |
+| `parameters` | object | yes | The settings below. Missing keys take the default value. |
 
-Readers must ignore unknown keys in `parameters` and unknown top-level keys, so
-future versions can add settings without breaking old readers.
+Readers must ignore unknown keys, so future versions can add settings without breaking
+old readers. A reader must refuse a file whose `formatVersion` is higher than the
+highest version it supports, and say so.
 
 ## Conventions
 
-- **Colours** are strings in `#rrggbb` form (six hex digits, lower or upper case).
+- **Colours** are strings in `#rrggbb` form.
 - **Unit ranges** are floats from `0.0` to `1.0` unless the table says otherwise.
-  Values outside the range are clamped by the reader.
+  Values outside the range are clamped by the reader, which should report them.
 - **Booleans** are JSON `true` or `false`.
-- **Enumerations** are lowercase strings, listed in the table.
+- **Enumerations** are lowercase strings, listed in the tables.
+- **Time** is in seconds. **Lengths** in the screen are in virtual pixels, the grid of the
+  terminal's text, not physical pixels.
 
 ## Parameters
 
@@ -51,6 +56,11 @@ future versions can add settings without breaking old readers.
 | `background` | colour | `#000000` | Screen background. |
 | `text` | colour | `#ff8100` | Main text colour. |
 | `frame` | colour | `#ffffff` | Colour of the monitor or TV frame. |
+| `saturation` | 0–1 | 0.25 | Saturation of the text colour. |
+| `contrast` | 0–1 | 0.8 | Contrast between text and background. |
+| `chroma` | 0–1 | 0.25 | How much the text colour follows the colour of the source pixels. |
+| `rgbShift` | 0–1 | 0.0 | Horizontal separation of red and blue, as a fraction of the screen width. |
+| `brightness` | 0–1 | 0.5 | Overall brightness. 0.5 is neutral. |
 
 ### Screen geometry
 
@@ -59,28 +69,13 @@ future versions can add settings without breaking old readers.
 | `curvature` | 0–1 | 0.3 | How much the glass bends. 0 is flat. |
 | `cornerRadius` | 0–1 | 0.2 | Roundness of the screen corners. |
 | `margin` | 0–1 | 0.5 | Empty space between the frame and the text. |
-| `windowOpacity` | 0–1 | 1.0 | Window opacity. 1 is opaque. |
-
-### Light and colour response
-
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `brightness` | 0–1 | 0.5 | Overall brightness. |
-| `contrast` | 0–1 | 0.8 | Contrast between text and background. |
-| `ambientLight` | 0–1 | 0.2 | Light reflected from the room onto the glass. |
+| `windowOpacity` | 0–1 | 1.0 | Window opacity. |
+| `frameSize` | 0–1 | 0.2 | Thickness of the frame. |
+| `frameShine` | 0–1 | 0.2 | Reflection on the frame. |
+| `ambientLight` | 0–1 | 0.2 | Light from the room reflected on the glass. |
 | `bloom` | 0–1 | 0.55 | Soft glow around bright areas. |
-| `glow` | 0–1 | 0.2 | Glow of the brightest line. |
-| `saturation` | 0–1 | 0.25 | Colour saturation of the text. |
-| `chroma` | 0–1 | 0.25 | Colour fringing (chromatic aberration). |
-| `rgbShift` | 0–1 | 0.0 | Horizontal separation of the red, green and blue channels. |
 
-### Scanlines
-
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `scanlines` | enum | `"scanline"` | One of `"none"`, `"scanline"`, `"pixel"`, `"subpixel"`, `"modern"`. |
-
-### Motion and noise
+### Noise and motion
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
@@ -88,184 +83,215 @@ future versions can add settings without breaking old readers.
 | `flicker` | 0–1 | 0.1 | Brightness flicker. |
 | `horizontalSync` | 0–1 | 0.08 | Horizontal instability of the picture. |
 | `jitter` | 0–1 | 0.2 | Small random displacement of the text. |
-| `burnIn` | 0–1 | 0.25 | Ghost image left by static content. |
-
-### Frame
-
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `frameSize` | 0–1 | 0.2 | Thickness of the frame. |
-| `frameShine` | 0–1 | 0.2 | Reflection on the frame. |
+| `burnIn` | 0–1 | 0.25 | Ghost image left by static content. Its fade time is set by `fade` (version 2). |
 
 ### Text
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `font` | object | see below | Font selection. |
-| `fontWidth` | number > 0 | 1.0 | Multiplier of the font's natural advance width. 1.0 keeps it. |
-| `lineSpacing` | number | 0 | Extra space between lines, in pixels. |
+| `fontWidth` | number 0.1–4 | 1.0 | Multiplier of the font's natural advance width. |
+| `lineSpacing` | number −4–40 | 0 | Extra space between text lines, in pixels. |
 | `blinkingCursor` | boolean | false | Whether the cursor blinks. |
-
-The `font` object:
 
 ```json
 "font": { "source": "bundled", "name": "Monospace" }
 ```
 
-- `source`: `"bundled"` (fonts shipped with the application) or `"system"` (fonts installed on the computer).
+- `source`: `"bundled"` (fonts shipped with the application) or `"system"`.
 - `name`: font family name.
+
+## Lines (version 2)
+
+Lines are the dark scanlines between text rows, and the moving band of light.
+
+```json
+"lines": {
+  "type": "scanline",
+  "intensity": 1.0,
+  "spacing": 1.0,
+  "sweep": { "intensity": 0.2, "thickness": 120, "speed": 0.15, "direction": "down" }
+}
+```
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `lines.type` | enum | `"scanline"` | `"none"`, `"scanline"`, `"pixel"`, `"subpixel"` or `"modern"`. See below. |
+| `lines.intensity` | 0–1 | 1.0 | Strength of the dark lines. 0 removes their darkening. |
+| `lines.spacing` | number 0.5–4 | 1.0 | Distance between lines, in virtual pixels. 1 means one line per pixel row. Larger values spread the lines apart. |
+| `lines.sweep.intensity` | 0–1 | 0.2 | Brightness of the moving band. |
+| `lines.sweep.thickness` | number 10–400 | 120 | Width of the moving band, in virtual pixels. |
+| `lines.sweep.speed` | number 0–2 | 0.15 | Sweeps per second. 0.15 is one sweep every 6.7 s. 0 stops the band. |
+| `lines.sweep.direction` | enum | `"down"` | `"down"` or `"up"`. |
+
+`lines.type` values:
+
+- `none`: no dark lines.
+- `scanline`: a dark line between rows.
+- `pixel`: a dark grid around each pixel.
+- `subpixel`: a dark pattern that follows the red, green and blue sub-pixels.
+- `modern`: no lines drawn by the shader. It selects the high-resolution font set.
+
+## Fade (version 2)
+
+Fade is how long a letter keeps a ghost after it has been replaced (also called
+burn-in or persistence).
+
+```json
+"fade": { "duration": 0, "intensity": 1.0, "curve": 1.0 }
+```
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `fade.duration` | number 0–5 | 0 | Seconds for a ghost to disappear. 0 means automatic: it is derived from `burnIn`, from 0.16 s (`burnIn` 0) to 1.6 s (`burnIn` 1). |
+| `fade.intensity` | 0–1 | 1.0 | Brightness of the ghost. 1 is the original brightness. |
+| `fade.curve` | number 0.25–4 | 1.0 | Shape of the fade. 1 is linear; above 1 the ghost stays longer and then drops quickly; below 1 it drops quickly and then lingers. |
+
+`fade.curve` changes the ghost as it is drawn. The buffer that stores the ghost still
+fades linearly, so very large curves may not match other implementations exactly.
 
 ## How the shaders use each value
 
-This section describes what each value does in the cool-retro-term renderer, so a
-second application can reproduce the same look. It describes behaviour, not code.
-The shader source lives in `app/shaders/` and is licensed under GPL-3.0.
+This describes what each value does in the cool-retro-term renderer, so another
+application can reproduce the look. It describes behaviour, not code.
 
 ### Rendering pipeline
 
-The screen is drawn in four stages:
-
 1. **Text texture.** The terminal is drawn into a texture. Colours are computed from
    `text`, `background`, `saturation` and `contrast` before the shader runs.
-2. **Dynamic pass** (`terminal_dynamic`). Adds noise, glow, jitter, burn-in,
-   scanlines, chroma and flicker to the text texture.
-3. **Static pass** (`terminal_static`). Applies the screen curvature, RGB shift,
-   bloom, glass shine and the final brightness.
-4. **Frame pass** (`terminal_frame`). Draws the monitor or TV frame and the rounded
-   screen mask.
+2. **Dynamic pass** (`terminal_dynamic`). Adds noise, the sweep band, jitter, burn-in,
+   lines, chroma and flicker to the text texture.
+3. **Static pass** (`terminal_static`). Applies the screen curvature, RGB shift, bloom,
+   glass shine and the final brightness.
+4. **Frame pass** (`terminal_frame`). Draws the frame and the rounded screen mask.
 
-The shader is compiled in several variants, chosen by the enabled features. For
-example, the dynamic pass has variants for each scanline mode, and it leaves out
-burn-in or chroma when those values are 0.
+The dynamic pass is compiled in variants for each `lines.type`, and it leaves out
+burn-in or chroma when those are 0.
 
 ### Colours
 
 - `saturation` and `contrast` change the colours before the shader. The text colour is
-  first mixed with white by `saturation × 0.5`. The final text and background colours
-  are then mixed with `0.7 + contrast × 0.3` as the weight.
-- `chroma` (dynamic pass). Sets how much the text colour follows the original colour of
-  each pixel. At 0 the text is a single colour; at 1 the colour of the source is kept.
-- `rgbShift` (static pass). Moves the red and blue channels sideways by this amount, as a
-  fraction of the screen width. The static pass is only compiled when it is above 0.
-- `brightness` (static pass). Multiplies the final colour by a factor from 0.5 to 1.5:
-  `0.5 + brightness`. The default 0.5 gives 1.0.
-- `bloom` (static and dynamic passes). Multiplies the bright areas before the blur is
-  added. The renderer uses `bloom × 2.5`, and only when the blur texture exists.
-  Otherwise the value is 0.
+  first mixed with white by `saturation × 0.5`. The final colours are then mixed with
+  `0.7 + contrast × 0.3` as the weight.
+- `chroma` (dynamic pass). At 0 the text is one colour; at 1 the colour of the source
+  is kept.
+- `rgbShift` (static pass). Moves red and blue sideways by this amount. Only compiled
+  when it is above 0.
+- `brightness` (static pass). Multiplies the final colour by `0.5 + brightness`.
+- `bloom` (static and dynamic passes). The renderer uses `bloom × 2.5`, only when the
+  blur texture exists.
 
 ### Geometry
 
-- `curvature` (static pass). The renderer uses `curvature × 0.6` and then scales it by
-  the window size, so the same profile looks equally curved in a small and in a large
-  window. The 0.6 factor is part of the reference behaviour.
-- `frameSize`. The renderer uses `frameSize × 0.05` and scales it by the window size.
-  It also pads the text texture, so the frame does not cover the text.
-- `cornerRadius`. Stored as 0–1 and converted to pixels between 4 and 120 with a linear
-  scale. Used by the frame pass for the rounded corners.
-- `margin`. Stored as 0–1 and converted to pixels between 1 and 40, plus a fixed part
-  that follows the corner radius. This is layout only; no shader uses it.
-- `windowOpacity`. The renderer maps the value to `0.7 + 0.3 × windowOpacity`, so the
-  window is never fully transparent. Value 0.95 becomes 0.985.
+- `curvature`. The renderer uses `curvature × 0.6` and then scales it by the window size,
+  so the same profile looks equally curved in any window size. The 0.6 is part of the
+  reference behaviour.
+- `frameSize`. The renderer uses `frameSize × 0.05` and scales it by the window size. It
+  also pads the text, so the frame does not cover it.
+- `cornerRadius`. Converted to pixels between 4 and 120, linearly.
+- `margin`. Converted to pixels between 1 and 40, plus a fixed part that follows the
+  corner radius. Layout only.
+- `windowOpacity`. The renderer uses `0.7 + 0.3 × windowOpacity`, so the window is never
+  fully transparent.
 
 ### Noise, motion and sync
 
-- `staticNoise` (dynamic pass). Adds noise to the text, weaker toward the edges of the
-  screen.
-- `glow` (dynamic pass). A bright band that moves down the screen. The renderer uses
-  `glow × 0.2`. **The band's speed is fixed** at about 0.15 cycles per second (a full
-  pass every 6.7 s), so it is not configurable in version 1.
-- `jitter` (dynamic pass). Shifts each texel by a random amount taken from the noise
-  texture. The maximum shift is `jitter × (0.007, 0.002)` in texture coordinates.
-- `horizontalSync` (vertex stage). Makes random horizontal displacement bands. The
-  renderer uses a strength from 0.05 to 0.35 (linear in `horizontalSync`), and bands
-  with a frequency between 4 and 40.
-- `flicker` (vertex stage, applied in the dynamic pass). Brightness varies per line by
-  `1 + (noise − 0.5) × flicker`.
-- `burnIn` (dynamic pass). Leaves a ghost of static content. The fade time in seconds
-  is linear from 0.16 (`burnIn` = 0) to 1.6 (`burnIn` = 1). Burn-in is not compiled when
-  `burnIn` is 0.
+- `staticNoise` (dynamic pass). Noise over the text, weaker toward the edges.
+- `jitter` (dynamic pass). Shifts each texel by a random amount. The maximum shift is
+  `jitter × (0.007, 0.002)` in texture coordinates.
+- `horizontalSync` (vertex stage). Random horizontal displacement bands. The strength
+  goes linearly from 0.05 to 0.35 with the value.
+- `flicker` (vertex stage). Brightness varies per line by `1 + (noise − 0.5) × flicker`.
+- `burnIn` and `fade` (dynamic pass and burn-in buffer). The ghost fades over
+  `fade.duration` seconds, or the automatic time. Its brightness is `0.65 × fade.intensity`
+  and its shape follows `fade.curve`.
 
-### Scanlines
+### Lines and sweep
 
-- `scanlines` (dynamic pass). The values map to renderer modes:
-  `none` = 0, `scanline` = 1, `pixel` = 2, `subpixel` = 3, `modern` = 4.
-- Modes 1 to 3 darken the lines between pixels. Their strength is `smoothstep(2, 4, d)`,
-  where `d` is the ratio of physical to virtual screen density. On very high-density
-  screens the lines fade out by themselves.
-- Mode 4 (`modern`) does not draw lines in the shader. It only selects the modern font
-  set, which is rendered at higher resolution.
+- `lines.type` (dynamic pass). Chooses the variant. For `scanline`, `pixel` and
+  `subpixel`, the dark lines are strongest at `lines.intensity` times the screen-density
+  factor. That factor is `smoothstep(2, 4, d)`, where `d` is the ratio of physical to
+  virtual pixel density, so very dense screens lose the lines by themselves.
+- `lines.spacing` (dynamic pass). Divides the pixel grid used for the lines. Lines repeat
+  every `lines.spacing` virtual pixels.
+- `lines.sweep.intensity` (dynamic pass). Multiplied by 0.2 by the renderer before it is
+  used as the band brightness.
+- `lines.sweep.thickness`, `speed` and `direction` (dynamic pass). The band is a soft edge
+  `thickness` virtual pixels wide. It moves at `speed` cycles per second, downward for
+  `"down"` and upward for `"up"`.
 
 ### Frame and glass
 
-- `frameShine` (static pass). Blends a reflection of the bright areas over the screen.
-  The renderer uses `frameShine × 0.5`.
-- `ambientLight` (frame pass). Controls the reflection of the room light on the glass. The
-  glass is only visible when this value is above 0.
-- `frame` colour (frame pass). The drawn colour is a mix of the frame colour (lifted by
-  0.1 grey) and a darkened tone of the text and background colours. The weight of the
-  frame colour is `0.125 + 0.75 × ambientLight`. The frame therefore follows the
-  profile's text colour a little, not only the frame value.
+- `frameShine` (static pass). Blends a reflection of the bright areas over the screen. The
+  renderer uses `frameShine × 0.5`.
+- `ambientLight` (frame pass). Controls the reflection of the room light on the glass.
+  The renderer uses `ambientLight × 0.2` in the terminal shader, and the value itself in
+  the frame shader.
+- `frame` colour (frame pass). The drawn colour mixes the frame colour (lifted by 0.1
+  grey) with a darkened tone of the text and background colours. The weight of the frame
+  colour is `0.125 + 0.75 × ambientLight`.
 
 ### Values that no shader uses
 
-- `font` (source and name), `fontWidth`, `lineSpacing` and `blinkingCursor` act on the
-  terminal widget, before any shader runs.
-
-## Changes to the shaders
-
-Whenever a shader or a uniform changes, add an entry here, so readers of other
-applications know what to update.
-
-| Date | Change | Affected values |
-|---|---|---|
-| 2026-12-24 | Specification written from the shaders at commit `2144912` of the fork. No shader changes. | none |
-
-## Mapping from version 2 of the application's own format
-
-The cool-retro-term application stores profiles with `profileVersion` 2. Those keys
-map to version 1 like this:
-
-| Version 2 key | Version 1 key | Notes |
-|---|---|---|
-| `backgroundColor` | `background` | |
-| `fontColor` | `text` | |
-| `frameColor` | `frame` | |
-| `screenCurvature` | `curvature` | |
-| `screenRadius` | `cornerRadius` | |
-| `margin` | `margin` | The application stores the raw value, which is the same 0–1 scale. |
-| `flickering` | `flicker` | |
-| `staticNoise` | `staticNoise` | |
-| `horizontalSync` | `horizontalSync` | |
-| `jitter` | `jitter` | |
-| `rgbShift` | `rgbShift` | |
-| `chromaColor` | `chroma` | |
-| `saturationColor` | `saturation` | |
-| `glowingLine` | `glow` | |
-| `burnIn` | `burnIn` | |
-| `bloom` | `bloom` | |
-| `brightness` | `brightness` | |
-| `contrast` | `contrast` | |
-| `ambientLight` | `ambientLight` | |
-| `windowOpacity` | `windowOpacity` | |
-| `frameSize` | `frameSize` | |
-| `frameShininess` | `frameShine` | |
-| `rasterization` (integer) | `scanlines` (string) | 0 → `none`, 1 → `scanline`, 2 → `pixel`, 3 → `subpixel`, 4 → `modern`. |
-| `fontSource` (integer) | `font.source` (string) | 0 → `bundled`, 1 → `system`. |
-| `fontName` | `font.name` | |
-| `fontWidth` | `fontWidth` | |
-| `lineSpacing` | `lineSpacing` | |
-| `blinkingCursor` | `blinkingCursor` | |
-
-## Planned for version 2
-
-These settings are not in version 1 yet. They will be added in a new
-`formatVersion` so version 1 files keep working:
-
-- Line appearance: type, thickness, intensity, spacing, sweep speed and direction.
-- Letter persistence: fade duration, intensity and curve.
+- `font`, `fontWidth`, `lineSpacing` and `blinkingCursor` act on the terminal widget, before
+  any shader runs.
 
 ## Compatibility
 
-- A reader that supports version 1 must accept any version 1 file.
-- A reader that sees `formatVersion` greater than it supports should refuse the file and say so.
-- Writers must always write `format` and `formatVersion`.
+### Reading
+
+- A version 2 reader accepts any version 1 file.
+- In a version 1 file, `scanlines` is the same as `lines.type`, and `glow` is the same as
+  `lines.sweep.intensity`. When a file has both, the version 2 key wins.
+- Version 1 files have no `lines` or `fade` objects; the defaults in this document apply.
+- A reader must refuse `formatVersion` 3 or higher.
+
+### Writing
+
+- Writers produce `formatVersion` 2 and write `lines` and `fade`. They do not write the
+  version 1 keys `scanlines` and `glow`.
+
+### Mapping from the application's own keys
+
+The cool-retro-term application stores its settings with its own key names. These map to
+the file format:
+
+| Application key | File key | Notes |
+|---|---|---|
+| `_backgroundColor` | `background` | |
+| `_fontColor` | `text` | |
+| `_frameColor` | `frame` | |
+| `saturationColor` | `saturation` | |
+| `chromaColor` | `chroma` | |
+| `screenCurvature` | `curvature` | |
+| `_screenRadius` | `cornerRadius` | |
+| `_margin` | `margin` | |
+| `_frameSize` | `frameSize` | |
+| `_frameShininess` | `frameShine` | |
+| `flickering` | `flicker` | |
+| `glowingLine` | `lines.sweep.intensity` | |
+| `rasterization` (integer 0–4) | `lines.type` | 0 `none`, 1 `scanline`, 2 `pixel`, 3 `subpixel`, 4 `modern`. |
+| `scanlineIntensity` | `lines.intensity` | |
+| `scanlineSpacing` | `lines.spacing` | |
+| `sweepThickness` | `lines.sweep.thickness` | |
+| `sweepSpeed` | `lines.sweep.speed` | |
+| `sweepUp` (boolean) | `lines.sweep.direction` | `true` is `"up"`. |
+| `fadeDuration` | `fade.duration` | |
+| `fadeIntensity` | `fade.intensity` | |
+| `fadeCurve` | `fade.curve` | |
+| `fontSource` (integer) | `font.source` | 0 `bundled`, 1 `system`. |
+| `fontName` | `font.name` | |
+
+The other keys (`windowOpacity`, `brightness`, `contrast`, `ambientLight`, `bloom`,
+`rgbShift`, `staticNoise`, `horizontalSync`, `jitter`, `burnIn`, `fontWidth`,
+`lineSpacing`, `blinkingCursor`) have the same name in the file.
+
+## Changes to the shaders
+
+Whenever a shader or a uniform changes, add a line here, so readers of other applications
+know what to update.
+
+| Date | Change | Affected values |
+|---|---|---|
+| 2026-12-24 | Specification written from the shaders at commit `2144912`. No shader changes. | none |
+| 2026-12-24 | Version 2: uniforms `scanlineIntensity`, `scanlineSpacing`, `sweepThickness`, `sweepSpeed`, `sweepDirection`, `fadeIntensity` and `fadeCurve` added to `terminal_dynamic.frag`. Defaults reproduce the previous look. Burn-in fade time can now be overridden. | `lines.*`, `fade.*` |

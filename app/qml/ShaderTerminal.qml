@@ -87,6 +87,15 @@ Item {
         property real horizontalSyncStrength: Utils.lint(0.05, 0.35, horizontalSync)
         property real glowingLine: appSettings.glowingLine * 0.2
 
+        // Lines and fade (profile format version 2).
+        property real scanlineIntensity: appSettings.scanlineIntensity
+        property real scanlineSpacing: appSettings.scanlineSpacing
+        property real sweepThickness: appSettings.sweepThickness
+        property real sweepSpeed: appSettings.sweepSpeed
+        property real sweepDirection: appSettings.sweepUp ? -1.0 : 1.0
+        property real fadeIntensity: appSettings.fadeIntensity
+        property real fadeCurve: appSettings.fadeCurve
+
         // Fast burnin properties
         property real burnIn: appSettings.burnIn
         property real burnInLastUpdate: burnInEffect.lastUpdate

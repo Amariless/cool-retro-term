@@ -22,6 +22,7 @@ import QtQuick.Controls 2.0
 import CoolRetroTerm 1.0
 
 import "utils.js" as Utils
+import "crtprofile.js" as CrtProfile
 
 QtObject {
     readonly property string version: appVersion
@@ -74,6 +75,15 @@ QtObject {
     property real staticNoise: 0.12
     property real screenCurvature: 0.3
     property real glowingLine: 0.2
+    // Lines and fade, from profile format version 2. The defaults reproduce the original look.
+    property real scanlineIntensity: 1.0
+    property real scanlineSpacing: 1.0
+    property real sweepThickness: 120.0
+    property real sweepSpeed: 0.15
+    property bool sweepUp: false
+    property real fadeDuration: 0.0
+    property real fadeIntensity: 1.0
+    property real fadeCurve: 1.0
     property real burnIn: 0.25
     property real bloom: 0.55
 
@@ -204,6 +214,103 @@ QtObject {
             "frameShininess": _frameShininess
         }
         return profile
+    }
+
+    // Shared profile format (crt-profile, versions 1 and 2): see docs/profile-format.md.
+    function applyCrtProfile(s) {
+        _backgroundColor = s._backgroundColor
+        _fontColor = s._fontColor
+        _frameColor = s._frameColor
+        screenCurvature = s.screenCurvature
+        _screenRadius = s._screenRadius
+        _margin = s._margin
+        windowOpacity = s.windowOpacity
+        brightness = s.brightness
+        contrast = s.contrast
+        ambientLight = s.ambientLight
+        bloom = s.bloom
+        saturationColor = s.saturationColor
+        chromaColor = s.chromaColor
+        rgbShift = s.rgbShift
+        staticNoise = s.staticNoise
+        flickering = s.flickering
+        horizontalSync = s.horizontalSync
+        jitter = s.jitter
+        burnIn = s.burnIn
+        _frameSize = s._frameSize
+        _frameShininess = s._frameShininess
+        fontSource = s.fontSource
+        fontName = s.fontName
+        fontWidth = s.fontWidth
+        lineSpacing = s.lineSpacing
+        blinkingCursor = s.blinkingCursor
+        rasterization = s.rasterization
+        glowingLine = s.glowingLine
+        scanlineIntensity = s.scanlineIntensity
+        scanlineSpacing = s.scanlineSpacing
+        sweepThickness = s.sweepThickness
+        sweepSpeed = s.sweepSpeed
+        sweepUp = s.sweepUp
+        fadeDuration = s.fadeDuration
+        fadeIntensity = s.fadeIntensity
+        fadeCurve = s.fadeCurve
+    }
+
+    // Returns { ok, error, warnings }. The profile is applied only when it is valid.
+    function importCrtProfileString(text) {
+        var data
+        try {
+            data = JSON.parse(text)
+        } catch (e) {
+            return { ok: false, error: "The file is not valid JSON.", warnings: [] }
+        }
+        var result = CrtProfile.parseProfile(data)
+        if (result.ok)
+            applyCrtProfile(result.settings)
+        return result
+    }
+
+    // Returns the current look as a crt-profile version 2 document.
+    function exportCrtProfileString(name, description) {
+        var s = {
+            _backgroundColor: _backgroundColor,
+            _fontColor: _fontColor,
+            _frameColor: _frameColor,
+            screenCurvature: screenCurvature,
+            _screenRadius: _screenRadius,
+            _margin: _margin,
+            windowOpacity: windowOpacity,
+            brightness: brightness,
+            contrast: contrast,
+            ambientLight: ambientLight,
+            bloom: bloom,
+            saturationColor: saturationColor,
+            chromaColor: chromaColor,
+            rgbShift: rgbShift,
+            staticNoise: staticNoise,
+            flickering: flickering,
+            horizontalSync: horizontalSync,
+            jitter: jitter,
+            burnIn: burnIn,
+            _frameSize: _frameSize,
+            _frameShininess: _frameShininess,
+            fontSource: fontSource,
+            fontName: fontName,
+            fontWidth: fontWidth,
+            lineSpacing: lineSpacing,
+            blinkingCursor: blinkingCursor,
+            rasterization: rasterization,
+            glowingLine: glowingLine,
+            scanlineIntensity: scanlineIntensity,
+            scanlineSpacing: scanlineSpacing,
+            sweepThickness: sweepThickness,
+            sweepSpeed: sweepSpeed,
+            sweepUp: sweepUp,
+            fadeDuration: fadeDuration,
+            fadeIntensity: fadeIntensity,
+            fadeCurve: fadeCurve
+        }
+        return JSON.stringify(CrtProfile.buildProfile(name, description, s), null, 2)
     }
 
     function composeProfileString() {

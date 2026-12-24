@@ -31,7 +31,10 @@ Loader {
     property real prevLastUpdate: 0
 
     property real burnIn: appSettings.burnIn
-    property real burnInFadeTime: 1 / Utils.lint(_minBurnInFadeTime, _maxBurnInFadeTime, burnIn)
+    // A fade duration set in the profile (version 2) overrides the one derived from burnIn.
+    property real burnInFadeTime: appSettings.fadeDuration > 0
+                                  ? 1 / appSettings.fadeDuration
+                                  : 1 / Utils.lint(_minBurnInFadeTime, _maxBurnInFadeTime, burnIn)
     property real _minBurnInFadeTime: appSettings.minBurnInFadeTime
     property real _maxBurnInFadeTime: appSettings.maxBurnInFadeTime
 
