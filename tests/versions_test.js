@@ -28,7 +28,7 @@ test("every built-in version reads without warnings", function () {
     });
 });
 
-test("default version is the original look", function () {
+test("Default Amber is the original preset", function () {
     var s = crt.parseProfile(versions.findVersion(versions.BUILTIN_VERSIONS, "default-amber").document).settings;
     assert.strictEqual(s._fontColor, "#ff8100");
     assert.strictEqual(s.rasterization, 0);
@@ -125,6 +125,45 @@ test("corrupt storage gives an empty list", function () {
     assert.deepStrictEqual(versions.parseUserVersions("{not json"), []);
     assert.deepStrictEqual(versions.parseUserVersions(""), []);
     assert.deepStrictEqual(versions.parseUserVersions("{\"a\":1}"), []);
+});
+
+test("the original profiles are built-in themes, once each", function () {
+    var ids = versions.BUILTIN_VERSIONS.map(function (v) { return v.id; });
+    ["commodore-64", "deep-blue", "monochrome-green", "apple-ii", "e-ink"].forEach(function (id) {
+        assert.ok(ids.indexOf(id) >= 0, id + " is missing");
+    });
+    var names = versions.BUILTIN_VERSIONS.map(function (v) { return v.name; });
+    assert.strictEqual(new Set(names).size, names.length, "two built-in themes share a name");
+    assert.strictEqual(versions.BUILTIN_VERSIONS.length, 20);
+});
+
+test("duplicate copies the document it is given", function () {
+    var all = versions.allVersions([]);
+    var look = JSON.parse(JSON.stringify(all[0].document));
+    look.parameters.text = "#123456";
+    var copy = versions.duplicateVersion(all, "default-amber", look);
+    assert.strictEqual(copy.document.parameters.text, "#123456");
+    assert.strictEqual(versions.findVersion(all, "default-amber").document.parameters.text, "#ff8100");
+});
+
+test("theme overrides round-trip and bad entries are dropped", function () {
+    var doc = versions.BUILTIN_VERSIONS[1].document;
+    var text = versions.serializeThemeOverrides({ "amber-monitor": doc, broken: { format: "other" }, list: [1] });
+    var back = versions.parseThemeOverrides(text);
+    assert.deepStrictEqual(Object.keys(back), ["amber-monitor"]);
+    assert.deepStrictEqual(back["amber-monitor"], doc);
+    assert.deepStrictEqual(versions.parseThemeOverrides("{not json"), {});
+    assert.deepStrictEqual(versions.parseThemeOverrides(""), {});
+    assert.deepStrictEqual(versions.parseThemeOverrides("[]"), {});
+});
+
+test("two looks are the same when every setting is the same", function () {
+    var a = crt.parseProfile(versions.BUILTIN_VERSIONS[0].document).settings;
+    var b = crt.parseProfile(versions.BUILTIN_VERSIONS[0].document).settings;
+    assert.ok(versions.sameSettings(a, b));
+    b.contrast = 0.81;
+    assert.ok(!versions.sameSettings(a, b));
+    assert.ok(!versions.sameSettings(a, null));
 });
 
 var failed = 0;

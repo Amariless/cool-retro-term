@@ -42,7 +42,8 @@ function version(id, name, description, parameters) {
     };
 }
 
-// Built-in versions. "default-amber" is the original look, the one the application starts with.
+// Built-in themes. "default-amber" is the "Default Amber" preset of the profile list. The look
+// the application has before any theme is chosen is its own defaults (see ApplicationSettings.qml).
 var BUILTIN_VERSIONS = [
     version("default-amber", "Default Amber", "The original look of the application.", {
         background: "#000000", text: "#ff8100", frame: "#cfcfcf",
@@ -134,6 +135,604 @@ var BUILTIN_VERSIONS = [
         lines: { type: "none", intensity: 1, spacing: 1,
                  sweep: { intensity: 0, thickness: 120, speed: 0, direction: "down" } },
         fade: { duration: 0, intensity: 1, curve: 1 }
+    }),
+    version("monochrome-green", "Monochrome Green", "An original profile of the application.", {
+        background: "#000000",
+        text: "#0ccc68",
+        frame: "#d4d4d4",
+        curvature: 0.3,
+        cornerRadius: 0.2,
+        margin: 0.3,
+        windowOpacity: 1,
+        brightness: 0.5,
+        contrast: 0.8,
+        ambientLight: 0.3,
+        bloom: 0.5,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0.1,
+        flicker: 0.1,
+        horizontalSync: 0.1,
+        jitter: 0.2,
+        burnIn: 0.3,
+        frameSize: 0.1,
+        frameShine: 0.1,
+        font: {
+            source: "bundled",
+            name: "DEPARTURE_MONO_SCALED"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "none",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.2,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("deep-blue", "Deep Blue", "An original profile of the application.", {
+        background: "#000000",
+        text: "#7fb4ff",
+        frame: "#ffffff",
+        curvature: 0.4,
+        cornerRadius: 0.1,
+        margin: 0.3,
+        windowOpacity: 1,
+        brightness: 0.5,
+        contrast: 0.8,
+        ambientLight: 0,
+        bloom: 0.6,
+        saturation: 0.2,
+        chroma: 1,
+        rgbShift: 0,
+        staticNoise: 0.1,
+        flicker: 0.1,
+        horizontalSync: 0.1,
+        jitter: 0.2,
+        burnIn: 0.3,
+        frameSize: 0.1,
+        frameShine: 0.9,
+        font: {
+            source: "bundled",
+            name: "BIGBLUE_TERMINAL_SCALED"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "none",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.2,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("commodore-64", "Commodore 64", "An original profile of the application.", {
+        background: "#3b3b8f",
+        text: "#a9a7ff",
+        frame: "#999999",
+        curvature: 0.5,
+        cornerRadius: 0.1,
+        margin: 0.3,
+        windowOpacity: 1,
+        brightness: 0.6,
+        contrast: 0.7,
+        ambientLight: 0.4,
+        bloom: 0.4,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0.1,
+        flicker: 0.1,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.1,
+        frameSize: 0.5,
+        frameShine: 0,
+        font: {
+            source: "bundled",
+            name: "COMMODORE_64_SCALED"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "scanline",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.1,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("commodore-pet", "Commodore PET", "An original profile of the application.", {
+        background: "#000000",
+        text: "#ffffff",
+        frame: "#000000",
+        curvature: 0.7,
+        cornerRadius: 0.3,
+        margin: 0.2,
+        windowOpacity: 1,
+        brightness: 0.5,
+        contrast: 0.8,
+        ambientLight: 0,
+        bloom: 0.4,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0.2,
+        flicker: 0.2,
+        horizontalSync: 0.2,
+        jitter: 0.15,
+        burnIn: 0.4,
+        frameSize: 0.5,
+        frameShine: 0.6,
+        font: {
+            source: "bundled",
+            name: "COMMODORE_PET_SCALED"
+        },
+        fontWidth: 1.25,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "scanline",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.3,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("apple-ii", "Apple ][", "An original profile of the application.", {
+        background: "#001100",
+        text: "#4dff6b",
+        frame: "#ffffff",
+        curvature: 0.5,
+        cornerRadius: 0.3,
+        margin: 0,
+        windowOpacity: 1,
+        brightness: 0.5,
+        contrast: 0.8,
+        ambientLight: 1,
+        bloom: 0.3,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0.2,
+        flicker: 0.2,
+        horizontalSync: 0.2,
+        jitter: 0.2,
+        burnIn: 0.3,
+        frameSize: 0.2,
+        frameShine: 0.8,
+        font: {
+            source: "bundled",
+            name: "APPLE_II_SCALED"
+        },
+        fontWidth: 1.25,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "scanline",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.3,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("atari-400", "Atari 400", "An original profile of the application.", {
+        background: "#0f1f5a",
+        text: "#8ed6ff",
+        frame: "#cccccc",
+        curvature: 0.4,
+        cornerRadius: 0.2,
+        margin: 0.2,
+        windowOpacity: 1,
+        brightness: 0.6,
+        contrast: 0.9,
+        ambientLight: 0.1,
+        bloom: 0.1,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0.1,
+        flicker: 0.1,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.2,
+        frameSize: 0.4,
+        frameShine: 0.3,
+        font: {
+            source: "bundled",
+            name: "ATARI_400_SCALED"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "scanline",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.1,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("ibm-vga-8x16", "IBM VGA 8x16", "An original profile of the application.", {
+        background: "#000000",
+        text: "#c0c0c0",
+        frame: "#ffffff",
+        curvature: 0.3,
+        cornerRadius: 0.1,
+        margin: 0.2,
+        windowOpacity: 1,
+        brightness: 0.6,
+        contrast: 1,
+        ambientLight: 0.2,
+        bloom: 0.2,
+        saturation: 0,
+        chroma: 0.5,
+        rgbShift: 0.1,
+        staticNoise: 0,
+        flicker: 0.1,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.1,
+        frameSize: 0.1,
+        frameShine: 0.3,
+        font: {
+            source: "bundled",
+            name: "IBM_VGA_8x16"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "scanline",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.1,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("ibm-3278-reborn", "IBM 3278 Reborn", "An original profile of the application.", {
+        background: "#000000",
+        text: "#3cff7a",
+        frame: "#ffffff",
+        curvature: 0,
+        cornerRadius: 0,
+        margin: 0.1,
+        windowOpacity: 1,
+        brightness: 0.5,
+        contrast: 0.8,
+        ambientLight: 0.2,
+        bloom: 0.2,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0,
+        flicker: 0,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.5,
+        frameSize: 0,
+        frameShine: 0.2,
+        font: {
+            source: "bundled",
+            name: "IBM_3278"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "modern",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("neon-cyan", "Neon Cyan", "An original profile of the application.", {
+        background: "#001018",
+        text: "#52f7ff",
+        frame: "#c3c3c3",
+        curvature: 0,
+        cornerRadius: 0,
+        margin: 0.1,
+        windowOpacity: 0.8,
+        brightness: 0.6,
+        contrast: 0.9,
+        ambientLight: 0.1,
+        bloom: 0.6,
+        saturation: 0.6,
+        chroma: 1,
+        rgbShift: 0,
+        staticNoise: 0.1,
+        flicker: 0.1,
+        horizontalSync: 0,
+        jitter: 0.1,
+        burnIn: 0.1,
+        frameSize: 0,
+        frameShine: 0.2,
+        font: {
+            source: "bundled",
+            name: "IOSEVKA"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "modern",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.2,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("ghost-terminal", "Ghost Terminal", "An original profile of the application.", {
+        background: "#0b1014",
+        text: "#a6b3c0",
+        frame: "#a7a7a7",
+        curvature: 0,
+        cornerRadius: 0,
+        margin: 0.1,
+        windowOpacity: 0.7,
+        brightness: 0.6,
+        contrast: 0.5,
+        ambientLight: 0.3,
+        bloom: 0.3,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0.1,
+        flicker: 0,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.2,
+        frameSize: 0,
+        frameShine: 0.2,
+        font: {
+            source: "bundled",
+            name: "JETBRAINS_MONO"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "modern",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.1,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("plasma", "Plasma", "An original profile of the application.", {
+        background: "#070014",
+        text: "#ff9bd6",
+        frame: "#d0d0d0",
+        curvature: 0,
+        cornerRadius: 0,
+        margin: 0.1,
+        windowOpacity: 1,
+        brightness: 0.6,
+        contrast: 0.8,
+        ambientLight: 0.1,
+        bloom: 0.7,
+        saturation: 0.8,
+        chroma: 1,
+        rgbShift: 0.1,
+        staticNoise: 0.1,
+        flicker: 0.1,
+        horizontalSync: 0,
+        jitter: 0.1,
+        burnIn: 0.1,
+        frameSize: 0,
+        frameShine: 0.2,
+        font: {
+            source: "bundled",
+            name: "FIRA_CODE"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "modern",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.2,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("boring", "Boring", "An original profile of the application.", {
+        background: "#000000",
+        text: "#ffffff",
+        frame: "#c0c0c0",
+        curvature: 0,
+        cornerRadius: 0,
+        margin: 0,
+        windowOpacity: 1,
+        brightness: 0.5,
+        contrast: 0.8,
+        ambientLight: 0.1,
+        bloom: 0.5,
+        saturation: 0,
+        chroma: 1,
+        rgbShift: 0,
+        staticNoise: 0,
+        flicker: 0,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.05,
+        frameSize: 0,
+        frameShine: 0.2,
+        font: {
+            source: "bundled",
+            name: "JETBRAINS_MONO"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "modern",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0.1,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
+    }),
+    version("e-ink", "E-Ink", "An original profile of the application.", {
+        background: "#f2f2ec",
+        text: "#101010",
+        frame: "#cdcdcd",
+        curvature: 0,
+        cornerRadius: 0,
+        margin: 0.1,
+        windowOpacity: 1,
+        brightness: 1,
+        contrast: 0.5,
+        ambientLight: 0.6,
+        bloom: 0,
+        saturation: 0,
+        chroma: 0,
+        rgbShift: 0,
+        staticNoise: 0,
+        flicker: 0,
+        horizontalSync: 0,
+        jitter: 0,
+        burnIn: 0.6,
+        frameSize: 0,
+        frameShine: 0.2,
+        font: {
+            source: "bundled",
+            name: "HACK"
+        },
+        fontWidth: 1,
+        lineSpacing: 0.1,
+        blinkingCursor: false,
+        lines: {
+            type: "modern",
+            intensity: 1,
+            spacing: 1,
+            sweep: {
+                intensity: 0,
+                thickness: 120,
+                speed: 0.15,
+                direction: "down"
+            }
+        },
+        fade: {
+            duration: 0,
+            intensity: 1,
+            curve: 1
+        }
     })
 ];
 
@@ -224,12 +823,48 @@ function removeUserVersion(userVersions, id) {
 
 // Makes a user copy of any version, named "<name> (copy)". "versions" is the full list
 // from allVersions(), so the new id does not collide with built-in or user ids.
-function duplicateVersion(versions, id) {
+// "document" is what to copy; by default the version's own document. The caller passes
+// the look the theme has now when it has changes of its own.
+function duplicateVersion(versions, id, document) {
     var source = findVersion(versions, id)
     if (!source)
         return null
     var copyName = trimmedName(source.name + " (copy)")
-    return makeUserVersion(copyName, source.description, source.document, versions)
+    return makeUserVersion(copyName, source.description, document || source.document, versions)
+}
+
+// Each theme keeps its own changes. They are stored as a crt-profile document per theme id,
+// under the storage key _THEME_OVERRIDES. A theme without changes has no entry.
+function parseThemeOverrides(text) {
+    var data
+    try {
+        data = JSON.parse(text || "{}")
+    } catch (e) {
+        return {}
+    }
+    if (data === null || typeof data !== "object" || Array.isArray(data))
+        return {}
+    var result = {}
+    Object.keys(data).forEach(function (id) {
+        var doc = data[id]
+        if (doc && typeof doc === "object" && doc.format === "crt-profile")
+            result[id] = doc
+    })
+    return result
+}
+
+function serializeThemeOverrides(overrides) {
+    return JSON.stringify(overrides || {})
+}
+
+// True when two parsed settings objects (crtprofile.parseProfile(...).settings) are equal.
+function sameSettings(a, b) {
+    if (!a || !b)
+        return false
+    var keys = Object.keys(a)
+    if (keys.length !== Object.keys(b).length)
+        return false
+    return keys.every(function (k) { return a[k] === b[k] })
 }
 
 // Reads the stored user versions. Invalid entries are dropped, so one bad entry cannot
@@ -270,6 +905,9 @@ if (typeof module !== "undefined") {
         duplicateVersion: duplicateVersion,
         parseUserVersions: parseUserVersions,
         serializeUserVersions: serializeUserVersions,
+        parseThemeOverrides: parseThemeOverrides,
+        serializeThemeOverrides: serializeThemeOverrides,
+        sameSettings: sameSettings,
         trimmedName: trimmedName,
         displayName: displayName
     };

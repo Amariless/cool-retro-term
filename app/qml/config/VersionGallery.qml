@@ -24,51 +24,68 @@ import QtQuick.Layouts
 
 import "versions.js" as Versions
 
-// Gallery of versions: one click applies a version. Built-in versions can be applied
-// and duplicated; the user's own versions can also be renamed and deleted. "Restore
-// original" applies Default Amber.
+// Gallery of themes: one click applies a theme. Each theme keeps the changes made to it
+// while it is in use. Built-in themes can be applied and duplicated; the user's own
+// themes can also be renamed and deleted. "Reset theme" drops the changes of the selected theme.
 ColumnLayout {
     id: gallery
 
     property var versions: []
     property string selectedId: ""
+    // The theme in use, marked on its card.
+    property string activeId: ""
     property string notice: ""
     readonly property var selected: Versions.findVersion(versions, selectedId)
 
     spacing: 8
 
     Component.onCompleted: reload()
+    // Changes made in other pages of the window show up when the gallery is shown again.
+    onVisibleChanged: if (visible) reload()
 
     function reload() {
+        appSettings.captureThemeOverride()
         versions = Versions.allVersions(appSettings.loadUserVersions())
+        activeId = appSettings.currentThemeId
+        if (selectedId === "" || !Versions.findVersion(versions, selectedId))
+            selectedId = activeId
     }
 
-    function applyVersion(version) {
-        var result = appSettings.applyVersionDocument(version.document)
-        selectedId = version.id
-        notice = result.ok ? qsTr("Applied: %1").arg(Versions.displayName(version)) : result.error
-    }
-
-    function storeUserVersion(version) {
-        var list = appSettings.loadUserVersions()
-        list.push(version)
-        appSettings.saveUserVersions(list)
+    function applyTheme(theme) {
+        var result = appSettings.applyTheme(theme.id, theme.document)
+        selectedId = theme.id
         reload()
-        selectedId = version.id
+        notice = result.ok ? qsTr("Applied: %1").arg(Versions.displayName(theme)) : result.error
+    }
+
+    function storeUserTheme(theme) {
+        var list = appSettings.loadUserVersions()
+        list.push(theme)
+        appSettings.saveUserVersions(list)
     }
 
     function saveCurrentAs(name) {
-        var version = Versions.makeUserVersion(name, "",
-                                               appSettings.currentLookDocument(name, ""), versions)
-        storeUserVersion(version)
-        notice = qsTr("Saved as %1").arg(Versions.displayName(version))
+        var theme = Versions.makeUserVersion(name, "",
+                                             appSettings.currentLookDocument(name, ""), versions)
+        storeUserTheme(theme)
+        // The look that was on screen is now this theme, with no changes of its own.
+        appSettings.adoptCurrentLook(theme.id)
+        selectedId = theme.id
+        reload()
+        notice = qsTr("Saved as %1").arg(Versions.displayName(theme))
     }
 
     function duplicateSelected() {
-        var copy = Versions.duplicateVersion(versions, selectedId)
+        if (!selected)
+            return
+        // The copy starts from the look the theme has now, changes included.
+        var look = appSettings.themeDocument(selectedId, selected.document)
+        var copy = Versions.duplicateVersion(versions, selectedId, look)
         if (!copy)
             return
-        storeUserVersion(copy)
+        storeUserTheme(copy)
+        selectedId = copy.id
+        reload()
         notice = qsTr("Duplicated as %1").arg(Versions.displayName(copy))
     }
 
@@ -87,19 +104,22 @@ ColumnLayout {
         var removed = Versions.displayName(selected)
         appSettings.saveUserVersions(
             Versions.removeUserVersion(appSettings.loadUserVersions(), selectedId))
+        appSettings.forgetTheme(selectedId)
         selectedId = ""
         reload()
         notice = qsTr("Deleted %1").arg(removed)
     }
 
-    function restoreOriginal() {
-        var original = Versions.findVersion(versions, "default-amber")
-        if (original)
-            applyVersion(original)
+    function resetSelected() {
+        if (!selected)
+            return
+        var result = appSettings.resetTheme(selectedId, selected.document)
+        reload()
+        notice = result.ok ? qsTr("Reset: %1").arg(Versions.displayName(selected)) : result.error
     }
 
     Label {
-        text: qsTr("Click a version to apply it. Built-in versions can be duplicated but not changed.")
+        text: qsTr("Click a theme to apply it. Each theme keeps the changes you make while it is in use.")
         wrapMode: Text.WordWrap
         opacity: 0.75
         Layout.fillWidth: true
@@ -181,8 +201,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                 }
 
-
-                // Real picture of a built-in version, when its thumbnail is available.
+                // Real picture of a built-in theme, when its thumbnail is available.
                 Image {
                     anchors.fill: screen
                     source: card.modelData.builtin ? "thumbnails/" + card.modelData.id + ".jpg" : ""
@@ -191,10 +210,48 @@ ColumnLayout {
                     visible: status === Image.Ready
                 }
 
+                // Marks: the theme in use, and a theme with changes of its own.
+                Column {
+                    anchors.top: screen.top
+                    anchors.right: screen.right
+                    anchors.topMargin: 4
+                    anchors.rightMargin: 4
+                    spacing: 3
+
+                    Rectangle {
+                        visible: card.modelData.id === gallery.activeId
+                        width: inUse.implicitWidth + 8
+                        height: inUse.implicitHeight + 2
+                        radius: 3
+                        color: "#3daee9"
+                        Text {
+                            id: inUse
+                            anchors.centerIn: parent
+                            text: qsTr("In use")
+                            color: "white"
+                            font.pixelSize: 11
+                        }
+                    }
+                    Rectangle {
+                        visible: appSettings.themeOverrides[card.modelData.id] !== undefined
+                        width: changed.implicitWidth + 8
+                        height: changed.implicitHeight + 2
+                        radius: 3
+                        color: "#80808080"
+                        Text {
+                            id: changed
+                            anchors.centerIn: parent
+                            text: qsTr("Changed")
+                            color: "white"
+                            font.pixelSize: 11
+                        }
+                    }
+                }
+
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: gallery.applyVersion(card.modelData)
+                    onClicked: gallery.applyTheme(card.modelData)
                 }
             }
         }
@@ -230,8 +287,9 @@ ColumnLayout {
             onClicked: confirmDialog.open()
         }
         Button {
-            text: qsTr("Restore original")
-            onClicked: gallery.restoreOriginal()
+            text: qsTr("Reset theme")
+            enabled: gallery.selected !== null
+            onClicked: gallery.resetSelected()
         }
     }
 
@@ -248,7 +306,7 @@ ColumnLayout {
         parent: Overlay.overlay
         anchors.centerIn: parent
         modal: true
-        title: mode === "save" ? qsTr("Save the current look as") : qsTr("Rename version")
+        title: mode === "save" ? qsTr("Save the current look as a theme") : qsTr("Rename theme")
         standardButtons: Dialog.Ok | Dialog.Cancel
 
         onOpened: {
@@ -277,7 +335,7 @@ ColumnLayout {
         parent: Overlay.overlay
         anchors.centerIn: parent
         modal: true
-        title: qsTr("Delete version")
+        title: qsTr("Delete theme")
         standardButtons: Dialog.Yes | Dialog.No
         onAccepted: gallery.deleteSelected()
 

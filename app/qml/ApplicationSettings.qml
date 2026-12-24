@@ -325,12 +325,95 @@ QtObject {
         storage.setSetting("_USER_VERSIONS", Versions.serializeUserVersions(userVersions))
     }
 
-    // Applies a version document. Returns { ok, error, warnings } like importCrtProfileString.
-    function applyVersionDocument(document) {
-        var result = CrtProfile.parseProfile(document)
-        if (result.ok)
+    // Themes. The theme in use ("" when the look was not chosen from the gallery, as at the
+    // first start) and the changes kept for each theme, as crt-profile documents keyed by
+    // theme id. A theme without changes has no entry. Changes to the theme in use are kept
+    // when the user switches theme, when the settings are stored, and when the gallery is shown.
+    property string currentThemeId: ""
+    property var themeOverrides: ({})
+
+    function loadThemeState() {
+        var id = storage.getSetting("_CURRENT_THEME")
+        currentThemeId = (id === undefined) ? "" : id
+        themeOverrides = Versions.parseThemeOverrides(storage.getSetting("_THEME_OVERRIDES"))
+    }
+
+    function storeThemeState() {
+        captureThemeOverride()
+        storage.setSetting("_CURRENT_THEME", currentThemeId)
+        storage.setSetting("_THEME_OVERRIDES", Versions.serializeThemeOverrides(themeOverrides))
+    }
+
+    function themeBaseDocument(id) {
+        var version = Versions.findVersion(Versions.allVersions(loadUserVersions()), id)
+        return version ? version.document : null
+    }
+
+    // Keeps the look of the theme in use: as its own changes when it differs from the
+    // theme's document, otherwise without an entry.
+    function captureThemeOverride() {
+        if (currentThemeId === "")
+            return
+        var base = themeBaseDocument(currentThemeId)
+        if (!base)
+            return
+        var look = currentLookDocument(base.name, base.description)
+        var overrides = Object.assign({}, themeOverrides)
+        if (Versions.sameSettings(CrtProfile.parseProfile(look).settings,
+                                  CrtProfile.parseProfile(base).settings))
+            delete overrides[currentThemeId]
+        else
+            overrides[currentThemeId] = look
+        themeOverrides = overrides
+    }
+
+    // Applies a theme: its own changes when it has any, otherwise its document. Returns
+    // { ok, error, warnings } like importCrtProfileString. The theme in use is left as it was
+    // when the theme is not valid.
+    function applyTheme(id, document) {
+        captureThemeOverride()
+        var result = CrtProfile.parseProfile(themeOverrides[id] || document)
+        if (result.ok) {
             applyCrtProfile(result.settings)
+            currentThemeId = id
+            storeThemeState()
+        }
         return result
+    }
+
+    // The look a theme has now, as a document (used to duplicate it).
+    function themeDocument(id, document) {
+        if (id === currentThemeId) {
+            var base = themeBaseDocument(id)
+            return currentLookDocument(base ? base.name : "", base ? base.description : "")
+        }
+        return themeOverrides[id] || document
+    }
+
+    // Drops the changes of a theme and applies its document. "document" is its original document.
+    function resetTheme(id, document) {
+        var overrides = Object.assign({}, themeOverrides)
+        delete overrides[id]
+        themeOverrides = overrides
+        if (id === currentThemeId)
+            currentThemeId = ""
+        return applyTheme(id, document)
+    }
+
+    // After "Save as…": the current look is the saved theme, with no changes of its own.
+    function adoptCurrentLook(id) {
+        captureThemeOverride()
+        currentThemeId = id
+        storeThemeState()
+    }
+
+    // A deleted theme keeps no changes. The look stays, as a look without a theme.
+    function forgetTheme(id) {
+        var overrides = Object.assign({}, themeOverrides)
+        delete overrides[id]
+        themeOverrides = overrides
+        if (id === currentThemeId)
+            currentThemeId = ""
     }
 
     // Returns the current look as a version document (same format as an exported profile).
@@ -400,6 +483,7 @@ QtObject {
     }
 
     function loadSettings() {
+        loadThemeState()
         var settingsString = storage.getSetting("_CURRENT_SETTINGS")
         var profileString = storage.getSetting("_CURRENT_PROFILE")
 
@@ -421,6 +505,7 @@ QtObject {
 
         storage.setSetting("_CURRENT_SETTINGS", settingsString)
         storage.setSetting("_CURRENT_PROFILE", profileString)
+        storeThemeState()
 
         if (verbose) {
             console.log("Storing settings: " + settingsString)

@@ -234,7 +234,7 @@ ApplicationWindow {
         antialiasing: true
     }
 
-    // Barra superior: arrastrar desde la franja de arriba y tres botones sin caja a la derecha.
+    // Barra superior: arrastrar desde la franja de arriba; configuración a la izquierda y tres botones a la derecha.
     Item {
         id: dragBar
         z: 10
@@ -258,40 +258,45 @@ ApplicationWindow {
             onDoubleClicked: terminalWindow.toggleMaximized()
         }
 
+        // Configuración: a la izquierda y con la misma aparición que los demás botones.
+        Item {
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: barHover.hovered ? 1.0 : 0.0
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+            width: 12
+            height: 12
+            Column {
+                anchors.centerIn: parent
+                spacing: 2
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 12
+                        height: 1
+                        color: appSettings.fontColor
+                        opacity: configArea.containsMouse ? 1.0 : 0.6
+                    }
+                }
+            }
+            MouseArea {
+                id: configArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: showconfigAction.trigger()
+            }
+            ToolTip.visible: configArea.containsMouse
+            ToolTip.delay: 500
+            ToolTip.text: qsTr("Configuration (Ctrl+,)")
+        }
+
         Row {
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
-
-            // Configuración
-            Item {
-                width: 12
-                height: 12
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 2
-                    Repeater {
-                        model: 3
-                        Rectangle {
-                            width: 12
-                            height: 1
-                            color: appSettings.fontColor
-                            opacity: configArea.containsMouse ? 1.0 : 0.6
-                        }
-                    }
-                }
-                MouseArea {
-                    id: configArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: showconfigAction.trigger()
-                }
-                ToolTip.visible: configArea.containsMouse
-                ToolTip.delay: 500
-                ToolTip.text: qsTr("Configuration (Ctrl+,)")
-            }
 
             // Minimizar
             Item {

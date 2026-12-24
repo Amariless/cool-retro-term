@@ -22,6 +22,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtQuick.Window
 
 import "sections.js" as Sections
 
@@ -31,6 +32,9 @@ ApplicationWindow {
     id: configWindow
 
     title: qsTr("Terminal configuration")
+    // No system frame: the title bar below moves, maximizes and closes the window, the same
+    // way as the terminal window's own bar.
+    flags: Qt.Window | Qt.FramelessWindowHint
     width: 960
     height: 820
     minimumWidth: 700
@@ -65,8 +69,66 @@ ApplicationWindow {
         notice = written ? qsTr("Profile saved") : qsTr("The file could not be written")
     }
 
+    // Title bar: drag it to move the window, double-click it to maximize, × to close.
+    Rectangle {
+        id: titleBar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 34
+        color: configWindow.palette.window
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            onPressed: configWindow.startSystemMove()
+            onDoubleClicked: configWindow.visibility === Window.Maximized
+                             ? configWindow.showNormal() : configWindow.showMaximized()
+        }
+
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: configWindow.title
+            font.bold: true
+        }
+
+        ToolButton {
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            text: "✕"
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Close")
+            onClicked: configWindow.close()
+        }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: "#80808080"
+        }
+    }
+
+    // Resize grip in the bottom-right corner.
+    MouseArea {
+        z: 10
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        width: 14
+        height: 14
+        hoverEnabled: true
+        cursorShape: Qt.SizeFDiagCursor
+        onPressed: configWindow.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
+    }
+
     RowLayout {
-        anchors.fill: parent
+        anchors.top: titleBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
         anchors.margins: 12
         spacing: 12
 

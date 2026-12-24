@@ -36,15 +36,15 @@
 //   default  value restored by the reset button (the built-in Default Amber profile)
 //   hint     one short sentence shown under the label
 //
-// A section with kind "gallery" shows the version gallery instead of controls.
+// A section with kind "gallery" shows the theme gallery instead of controls.
 
 var SECTIONS = [
     {
         // Gallery page (see VersionGallery.qml). It has no parameters of its own.
-        id: "versions",
+        id: "themes",
         kind: "gallery",
-        title: qsTr("Versions"),
-        description: qsTr("Pick a look with one click, or save your own."),
+        title: qsTr("Themes"),
+        description: qsTr("Pick a theme with one click, or save your own. Each theme keeps its own changes."),
         params: []
     },
     {

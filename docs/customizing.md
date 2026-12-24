@@ -93,21 +93,27 @@ The configuration code can be used by itself:
 
 The profile code and the window are separate, so you can use one without the other.
 
-## Versions
+## Themes
 
-The first page of the configuration window is the version gallery. The files involved:
+The first page of the configuration window is the theme gallery. The files involved:
 
 | File | Role |
 |---|---|
-| `app/qml/config/versions.js` | Built-in versions and the rules for user versions (save, duplicate, rename, delete). Pure JavaScript, no Qt. |
+| `app/qml/config/versions.js` | Built-in themes, the rules for user themes (save, duplicate, rename, delete) and the storage of each theme's changes. Pure JavaScript, no Qt. |
 | `app/qml/config/VersionGallery.qml` | The gallery page: cards, buttons, name and delete dialogs. |
-| `tests/versions_test.js` | Checks the built-in versions and the user version rules (`node tests/versions_test.js`). |
+| `tests/versions_test.js` | Checks the built-in themes and the rules (`node tests/versions_test.js`). |
 
-A version is a crt-profile document (see `docs/profile-format.md`). Built-in versions live in
-`BUILTIN_VERSIONS`; to add one, add a `version(...)` entry with a unique id. User versions are
-stored as a JSON list under the storage key `_USER_VERSIONS`, through
-`appSettings.loadUserVersions()` and `appSettings.saveUserVersions()`. Applying a version is
-`appSettings.applyVersionDocument(document)`, which reads the document with `crtprofile.js`.
+A theme is a crt-profile document (see `docs/profile-format.md`). Built-in themes live in
+`BUILTIN_VERSIONS`; to add one, add a `version(...)` entry with a unique id. The 13 original
+profiles of the application are among them, converted to the same format. User themes are
+stored as a JSON list under the storage key `_USER_VERSIONS`.
+
+Each theme keeps its own changes. The theme in use is stored under `_CURRENT_THEME`, and the
+changes of each theme as a crt-profile document under `_THEME_OVERRIDES`. Changes are kept when
+the user switches theme, when the settings are stored on exit, and when the gallery is shown.
+A theme without changes has no entry. "Reset theme" removes the changes of the selected theme and
+applies its document. Applying a theme goes through `appSettings.applyTheme(id, document)`, which
+reads the document with `crtprofile.js`.
 
 To remove the gallery, delete its entry (`kind: "gallery"`) from `sections.js`.
 
