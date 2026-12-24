@@ -89,7 +89,9 @@ Item {
 
         // Lines and fade (profile format version 2).
         property real scanlineIntensity: appSettings.scanlineIntensity
-        property real scanlineSpacing: appSettings.scanlineSpacing
+        // Lines are spaced in virtual pixels. With the default font a virtual pixel is about one
+        // physical pixel, so the spacing is raised until one line is at least 3.5 physical pixels.
+        property real scanlineSpacing: appSettings.scanlineSpacing * Math.max(1.0, 3.5 / Math.max(_screenDensity, 0.01))
         property real sweepThickness: appSettings.sweepThickness
         property real sweepSpeed: appSettings.sweepSpeed
         property real sweepDirection: appSettings.sweepUp ? -1.0 : 1.0
@@ -109,9 +111,8 @@ Item {
 
         property size virtualResolution: parent.virtualResolution
 
-        // Rasterization might display oversamping issues if virtual resolution is close to physical display resolution.
-        // We progressively disable rasterization from 4x up to 2x resolution.
-        property real rasterizationIntensity: Utils.smoothstep(2.0, 4.0, _screenDensity)
+        // Physical period of one line in pixels. Lines fade out only when it drops below 2 px (aliasing).
+        property real rasterizationIntensity: Utils.smoothstep(1.0, 2.0, appSettings.scanlineSpacing * Math.max(_screenDensity, 3.5))
 
         property real time: timeManager ? timeManager.time : 0
         property ShaderEffectSource noiseSource: noiseShaderSource

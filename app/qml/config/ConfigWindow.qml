@@ -32,7 +32,7 @@ ApplicationWindow {
 
     title: qsTr("Terminal configuration")
     width: 960
-    height: 640
+    height: 820
     minimumWidth: 700
     minimumHeight: 460
 

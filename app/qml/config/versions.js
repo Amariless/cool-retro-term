@@ -57,7 +57,7 @@ var BUILTIN_VERSIONS = [
                  sweep: { intensity: 0.2, thickness: 120, speed: 0.15, direction: "down" } },
         fade: { duration: 0, intensity: 1, curve: 1 }
     }),
-    version("ibm-5151", "IBM 5151 Amber", "A sharp monochrome amber monitor: fine scanlines, flat glass, a short ghost.", {
+    version("amber-monitor", "Amber Monitor", "A sharp monochrome amber monitor: fine scanlines, flat glass, a short ghost.", {
         background: "#0a0500", text: "#ffb000", frame: "#2a2a2a",
         curvature: 0.05, cornerRadius: 0.05, margin: 0.2, windowOpacity: 1,
         brightness: 0.5, contrast: 0.9, ambientLight: 0.1, bloom: 0.4,
@@ -83,7 +83,7 @@ var BUILTIN_VERSIONS = [
                  sweep: { intensity: 0.1, thickness: 150, speed: 0.08, direction: "down" } },
         fade: { duration: 1.5, intensity: 0.7, curve: 1.2 }
     }),
-    version("trinitron-tv", "Trinitron Colour TV", "A colour television: strong curve and frame, RGB shift, soft bloom and a little sync trouble.", {
+    version("colour-television", "Colour Television", "A colour television: strong curve and frame, RGB shift, soft bloom and a little sync trouble.", {
         background: "#050505", text: "#f2f2f2", frame: "#1a1a1a",
         curvature: 0.45, cornerRadius: 0.5, margin: 0.6, windowOpacity: 1,
         brightness: 0.55, contrast: 0.85, ambientLight: 0.4, bloom: 0.9,
@@ -136,6 +136,28 @@ var BUILTIN_VERSIONS = [
         fade: { duration: 0, intensity: 1, curve: 1 }
     })
 ];
+
+// The name shown in the interface. Built-in names are translated here, so the stored
+// names and the ids stay the same in every language. The " (copy)" suffix is translated
+// too; a user's own name is shown as it was written.
+function displayName(version) {
+    if (version.builtin) {
+        var names = {
+            "default-amber": qsTr("Default Amber"),
+            "amber-monitor": qsTr("Amber Monitor"),
+            "green-phosphor": qsTr("Green Phosphor Monitor"),
+            "colour-television": qsTr("Colour Television"),
+            "worn-television": qsTr("Worn Television"),
+            "long-persistence": qsTr("Long Persistence"),
+            "clean-lcd": qsTr("Clean LCD")
+        }
+        return names[version.id] || version.name
+    }
+    var suffix = " (copy)"
+    if (version.name.length > suffix.length && version.name.slice(-suffix.length) === suffix)
+        return version.name.slice(0, -suffix.length) + qsTr(" (copy)")
+    return version.name
+}
 
 function trimmedName(name) {
     var text = (typeof name === "string") ? name.trim() : ""
@@ -248,6 +270,7 @@ if (typeof module !== "undefined") {
         duplicateVersion: duplicateVersion,
         parseUserVersions: parseUserVersions,
         serializeUserVersions: serializeUserVersions,
-        trimmedName: trimmedName
+        trimmedName: trimmedName,
+        displayName: displayName
     };
 }

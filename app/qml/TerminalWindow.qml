@@ -246,8 +246,13 @@ ApplicationWindow {
         // Los botones solo aparecen mientras el cursor está en la barra superior.
         HoverHandler { id: barHover }
 
+        // Only the top edge drags the window. The rest of the bar belongs to the terminal,
+        // so clicks on the tabs (which sit just below) reach them.
         MouseArea {
-            anchors.fill: parent
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 12
             acceptedButtons: Qt.LeftButton
             onPressed: terminalWindow.startSystemMove()
             onDoubleClicked: terminalWindow.toggleMaximized()

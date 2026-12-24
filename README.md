@@ -44,6 +44,7 @@ Tests for the profile format and the configuration pages run with node:
 ```
 node tests/crtprofile_test.js
 node tests/sections_test.js
+node tests/versions_test.js
 ```
 
 ## Upstream README

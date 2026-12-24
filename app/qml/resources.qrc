@@ -30,6 +30,13 @@
         <file>config/sections.js</file>
         <file>config/versions.js</file>
         <file>config/VersionGallery.qml</file>
+        <file>config/thumbnails/default-amber.jpg</file>
+        <file>config/thumbnails/amber-monitor.jpg</file>
+        <file>config/thumbnails/green-phosphor.jpg</file>
+        <file>config/thumbnails/colour-television.jpg</file>
+        <file>config/thumbnails/worn-television.jpg</file>
+        <file>config/thumbnails/long-persistence.jpg</file>
+        <file>config/thumbnails/clean-lcd.jpg</file>
         <file>images/allNoise512.png</file>
         <file>fonts/fixedsys-excelsior/FSEX301-L2.ttf</file>
         <file>fonts/cozette/CozetteVector.ttf</file>

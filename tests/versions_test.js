@@ -5,6 +5,8 @@ var path = require("path");
 var root = path.join(__dirname, "..");
 var versions = require(path.join(root, "app", "qml", "config", "versions.js"));
 var crt = require(path.join(root, "app", "qml", "crtprofile.js"));
+// Strings pass through unchanged outside the application.
+global.qsTr = function (text) { return text; };
 
 var tests = [];
 function test(name, fn) { tests.push([name, fn]); }
@@ -77,13 +79,22 @@ test("rename cannot change a built-in version", function () {
 
 test("duplicate works from a built-in and gets a fresh id", function () {
     var all = versions.allVersions([]);
-    var copy = versions.duplicateVersion(all, "trinitron-tv");
-    assert.strictEqual(copy.name, "Trinitron Colour TV (copy)");
+    var copy = versions.duplicateVersion(all, "colour-television");
+    assert.strictEqual(copy.name, "Colour Television (copy)");
     assert.strictEqual(copy.builtin, false);
     assert.ok(all.every(function (v) { return v.id !== copy.id; }));
     var again = versions.duplicateVersion(all.concat([copy]), copy.id);
     assert.notStrictEqual(again.id, copy.id);
     assert.strictEqual(versions.duplicateVersion(all, "missing"), null);
+});
+
+test("display names translate built-ins and copies only", function () {
+    var all = versions.allVersions([]);
+    var copy = versions.duplicateVersion(all, "colour-television");
+    assert.strictEqual(versions.displayName(copy), "Colour Television (copy)");
+    assert.strictEqual(versions.displayName(versions.findVersion(all, "clean-lcd")), "Clean LCD");
+    var mine = versions.makeUserVersion("My (copy) look", "", all[0].document, all);
+    assert.strictEqual(versions.displayName(mine), "My (copy) look");
 });
 
 test("names are trimmed, limited and never empty", function () {

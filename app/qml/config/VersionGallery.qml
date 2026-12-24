@@ -46,7 +46,7 @@ ColumnLayout {
     function applyVersion(version) {
         var result = appSettings.applyVersionDocument(version.document)
         selectedId = version.id
-        notice = result.ok ? qsTr("Applied: %1").arg(version.name) : result.error
+        notice = result.ok ? qsTr("Applied: %1").arg(Versions.displayName(version)) : result.error
     }
 
     function storeUserVersion(version) {
@@ -61,7 +61,7 @@ ColumnLayout {
         var version = Versions.makeUserVersion(name, "",
                                                appSettings.currentLookDocument(name, ""), versions)
         storeUserVersion(version)
-        notice = qsTr("Saved as %1").arg(version.name)
+        notice = qsTr("Saved as %1").arg(Versions.displayName(version))
     }
 
     function duplicateSelected() {
@@ -69,7 +69,7 @@ ColumnLayout {
         if (!copy)
             return
         storeUserVersion(copy)
-        notice = qsTr("Duplicated as %1").arg(copy.name)
+        notice = qsTr("Duplicated as %1").arg(Versions.displayName(copy))
     }
 
     function renameSelected(name) {
@@ -84,7 +84,7 @@ ColumnLayout {
     function deleteSelected() {
         if (!selected || selected.builtin)
             return
-        var removed = selected.name
+        var removed = Versions.displayName(selected)
         appSettings.saveUserVersions(
             Versions.removeUserVersion(appSettings.loadUserVersions(), selectedId))
         selectedId = ""
@@ -112,7 +112,7 @@ ColumnLayout {
         clip: true
         // As many columns as fit, each at least 200 px wide.
         cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 200)))
-        cellHeight: 150
+        cellHeight: 204
         model: gallery.versions
 
         delegate: Item {
@@ -138,7 +138,7 @@ ColumnLayout {
                     x: 8
                     y: 8
                     width: parent.width - 16
-                    height: 72
+                    height: Math.round(width * 3 / 4)
                     radius: 4
                     color: card.p.background
                     border.color: card.p.frame
@@ -175,19 +175,19 @@ ColumnLayout {
                     anchors.topMargin: 6
                     anchors.left: screen.left
                     anchors.right: screen.right
-                    text: card.modelData.name
+                    text: Versions.displayName(card.modelData)
                     font.bold: true
                     elide: Text.ElideRight
                 }
 
-                Label {
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 6
-                    anchors.left: screen.left
-                    anchors.right: screen.right
-                    text: card.modelData.builtin ? qsTr("Built-in") : qsTr("Yours")
-                    opacity: 0.6
-                    font.pixelSize: 11
+
+                // Real picture of a built-in version, when its thumbnail is available.
+                Image {
+                    anchors.fill: screen
+                    source: card.modelData.builtin ? "thumbnails/" + card.modelData.id + ".jpg" : ""
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    visible: status === Image.Ready
                 }
 
                 MouseArea {
@@ -281,7 +281,7 @@ ColumnLayout {
         onAccepted: gallery.deleteSelected()
 
         Label {
-            text: qsTr("Delete \"%1\"? This cannot be undone.").arg(gallery.selected ? gallery.selected.name : "")
+            text: qsTr("Delete \"%1\"? This cannot be undone.").arg(gallery.selected ? Versions.displayName(gallery.selected) : "")
             wrapMode: Text.WordWrap
             width: 300
         }

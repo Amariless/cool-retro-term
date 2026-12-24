@@ -212,7 +212,15 @@ QtObject {
             "frameSize": _frameSize,
             "screenRadius": _screenRadius,
             "frameColor": _frameColor,
-            "frameShininess": _frameShininess
+            "frameShininess": _frameShininess,
+            "scanlineIntensity": scanlineIntensity,
+            "scanlineSpacing": scanlineSpacing,
+            "sweepThickness": sweepThickness,
+            "sweepSpeed": sweepSpeed,
+            "sweepUp": sweepUp,
+            "fadeDuration": fadeDuration,
+            "fadeIntensity": fadeIntensity,
+            "fadeCurve": fadeCurve
         }
         return profile
     }
@@ -490,6 +498,14 @@ QtObject {
         _frameShininess = settings.frameShininess !== undefined ? settings.frameShininess : _frameShininess
 
         blinkingCursor = settings.blinkingCursor !== undefined ? settings.blinkingCursor : blinkingCursor
+        scanlineIntensity = settings.scanlineIntensity !== undefined ? settings.scanlineIntensity : scanlineIntensity
+        scanlineSpacing = settings.scanlineSpacing !== undefined ? settings.scanlineSpacing : scanlineSpacing
+        sweepThickness = settings.sweepThickness !== undefined ? settings.sweepThickness : sweepThickness
+        sweepSpeed = settings.sweepSpeed !== undefined ? settings.sweepSpeed : sweepSpeed
+        sweepUp = settings.sweepUp !== undefined ? settings.sweepUp : sweepUp
+        fadeDuration = settings.fadeDuration !== undefined ? settings.fadeDuration : fadeDuration
+        fadeIntensity = settings.fadeIntensity !== undefined ? settings.fadeIntensity : fadeIntensity
+        fadeCurve = settings.fadeCurve !== undefined ? settings.fadeCurve : fadeCurve
     }
 
     function storeCustomProfiles() {

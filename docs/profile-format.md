@@ -301,3 +301,4 @@ know what to update.
 |---|---|---|
 | 2026-12-24 | Specification written from the shaders at commit `2144912`. No shader changes. | none |
 | 2026-12-24 | Version 2: uniforms `scanlineIntensity`, `scanlineSpacing`, `sweepThickness`, `sweepSpeed`, `sweepDirection`, `fadeIntensity` and `fadeCurve` added to `terminal_dynamic.frag`. Defaults reproduce the previous look. Burn-in fade time can now be overridden. | `lines.*`, `fade.*` |
+| 2026-12-24 | Lines are drawn at a physical period of at least 3.5 px (times `scanlineSpacing`), because with the default font a virtual pixel is about one physical pixel and the lines vanished. The `scanlineSpacing` uniform is now computed in `ShaderTerminal.qml` from that minimum, and the lines fade only below 2 px. The shader code is unchanged. | `lines.type`, `lines.intensity`, `lines.spacing` |
