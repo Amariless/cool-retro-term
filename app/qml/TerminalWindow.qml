@@ -113,6 +113,16 @@ ApplicationWindow {
         }
     }
     Action {
+        id: showconfigAction
+        text: qsTr("Configuration…")
+        shortcut: appSettings.isMacOS ? "Meta+," : "Ctrl+,"
+        onTriggered: {
+            configWindow.show()
+            configWindow.requestActivate()
+            configWindow.raise()
+        }
+    }
+    Action {
         id: copyAction
         text: qsTr("Copy")
         shortcut: appSettings.isMacOS ? StandardKey.Copy : "Ctrl+Shift+C"
@@ -250,6 +260,31 @@ ApplicationWindow {
             spacing: 12
             opacity: barHover.hovered ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 150 } }
+
+            // Configuración
+            Item {
+                width: 12
+                height: 12
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 2
+                    Repeater {
+                        model: 3
+                        Rectangle {
+                            width: 12
+                            height: 1
+                            color: appSettings.fontColor
+                            opacity: configArea.containsMouse ? 1.0 : 0.55
+                        }
+                    }
+                }
+                MouseArea {
+                    id: configArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: showconfigAction.trigger()
+                }
+            }
 
             // Minimizar
             Item {

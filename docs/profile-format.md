@@ -55,10 +55,10 @@ highest version it supports, and say so.
 |---|---|---|---|
 | `background` | colour | `#000000` | Screen background. |
 | `text` | colour | `#ff8100` | Main text colour. |
-| `frame` | colour | `#ffffff` | Colour of the monitor or TV frame. |
-| `saturation` | 0–1 | 0.25 | Saturation of the text colour. |
+| `frame` | colour | `#cfcfcf` | Colour of the monitor or TV frame. |
+| `saturation` | 0–1 | 0.2 | Saturation of the text colour. |
 | `contrast` | 0–1 | 0.8 | Contrast between text and background. |
-| `chroma` | 0–1 | 0.25 | How much the text colour follows the colour of the source pixels. |
+| `chroma` | 0–1 | 0.2 | How much the text colour follows the colour of the source pixels. |
 | `rgbShift` | 0–1 | 0.0 | Horizontal separation of red and blue, as a fraction of the screen width. |
 | `brightness` | 0–1 | 0.5 | Overall brightness. 0.5 is neutral. |
 
@@ -66,24 +66,24 @@ highest version it supports, and say so.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `curvature` | 0–1 | 0.3 | How much the glass bends. 0 is flat. |
-| `cornerRadius` | 0–1 | 0.2 | Roundness of the screen corners. |
-| `margin` | 0–1 | 0.5 | Empty space between the frame and the text. |
+| `curvature` | 0–1 | 0.2 | How much the glass bends. 0 is flat. |
+| `cornerRadius` | 0–1 | 0.1 | Roundness of the screen corners. |
+| `margin` | 0–1 | 0.3 | Empty space between the frame and the text. |
 | `windowOpacity` | 0–1 | 1.0 | Window opacity. |
-| `frameSize` | 0–1 | 0.2 | Thickness of the frame. |
-| `frameShine` | 0–1 | 0.2 | Reflection on the frame. |
-| `ambientLight` | 0–1 | 0.2 | Light from the room reflected on the glass. |
-| `bloom` | 0–1 | 0.55 | Soft glow around bright areas. |
+| `frameSize` | 0–1 | 0.1 | Thickness of the frame. |
+| `frameShine` | 0–1 | 0.3 | Reflection on the frame. |
+| `ambientLight` | 0–1 | 0.3 | Light from the room reflected on the glass. |
+| `bloom` | 0–1 | 0.6 | Soft glow around bright areas. |
 
 ### Noise and motion
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `staticNoise` | 0–1 | 0.12 | Amount of static noise. |
+| `staticNoise` | 0–1 | 0.1 | Amount of static noise. |
 | `flicker` | 0–1 | 0.1 | Brightness flicker. |
-| `horizontalSync` | 0–1 | 0.08 | Horizontal instability of the picture. |
+| `horizontalSync` | 0–1 | 0.1 | Horizontal instability of the picture. |
 | `jitter` | 0–1 | 0.2 | Small random displacement of the text. |
-| `burnIn` | 0–1 | 0.25 | Ghost image left by static content. Its fade time is set by `fade` (version 2). |
+| `burnIn` | 0–1 | 0.3 | Ghost image left by static content. Its fade time is set by `fade` (version 2). |
 
 ### Text
 
@@ -91,7 +91,7 @@ highest version it supports, and say so.
 |---|---|---|---|
 | `font` | object | see below | Font selection. |
 | `fontWidth` | number 0.1–4 | 1.0 | Multiplier of the font's natural advance width. |
-| `lineSpacing` | number −4–40 | 0 | Extra space between text lines, in pixels. |
+| `lineSpacing` | number −4–40 | 0.1 | Extra space between text lines, in pixels. |
 | `blinkingCursor` | boolean | false | Whether the cursor blinks. |
 
 ```json
@@ -99,7 +99,7 @@ highest version it supports, and say so.
 ```
 
 - `source`: `"bundled"` (fonts shipped with the application) or `"system"`.
-- `name`: font family name.
+- `name`: font family name. The default is `"TERMINESS_SCALED"`, the bundled font of the built-in Default Amber profile.
 
 ## Lines (version 2)
 
@@ -116,7 +116,7 @@ Lines are the dark scanlines between text rows, and the moving band of light.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `lines.type` | enum | `"scanline"` | `"none"`, `"scanline"`, `"pixel"`, `"subpixel"` or `"modern"`. See below. |
+| `lines.type` | enum | `"none"` | `"none"`, `"scanline"`, `"pixel"`, `"subpixel"` or `"modern"`. See below. |
 | `lines.intensity` | 0–1 | 1.0 | Strength of the dark lines. 0 removes their darkening. |
 | `lines.spacing` | number 0.5–4 | 1.0 | Distance between lines, in virtual pixels. 1 means one line per pixel row. Larger values spread the lines apart. |
 | `lines.sweep.intensity` | 0–1 | 0.2 | Brightness of the moving band. |
@@ -235,6 +235,12 @@ burn-in or chroma when those are 0.
 
 - `font`, `fontWidth`, `lineSpacing` and `blinkingCursor` act on the terminal widget, before
   any shader runs.
+
+## Defaults
+
+Defaults are the values of the built-in **Default Amber** profile, which is the look the
+application starts with. When a file leaves a key out, the reader uses these values.
+The configuration window's reset buttons restore the same values.
 
 ## Compatibility
 

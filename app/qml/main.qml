@@ -20,6 +20,7 @@
 import QtQuick 2.2
 
 import "menus"
+import "config"
 
 QtObject {
     id: appRoot
@@ -33,6 +34,11 @@ QtObject {
     }
 
     property SettingsWindow settingsWindow: SettingsWindow {
+        visible: false
+    }
+
+    // Configuration window (config/): sections and controls come from config/sections.js.
+    property ConfigWindow configWindow: ConfigWindow {
         visible: false
     }
 

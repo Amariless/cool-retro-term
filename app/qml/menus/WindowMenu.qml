@@ -37,6 +37,7 @@ MenuBar {
         MenuItem { action: copyAction }
         MenuItem { action: pasteAction }
         MenuSeparator {}
+        MenuItem { action: showconfigAction }
         MenuItem { action: showsettingsAction }
     }
     Menu {

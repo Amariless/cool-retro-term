@@ -31,39 +31,40 @@ var MAX_FORMAT_VERSION = 2;
 var SCANLINE_TYPES = ["none", "scanline", "pixel", "subpixel", "modern"];
 var FONT_SOURCES = ["bundled", "system"];
 
-// Defaults, in the units of the specification. They match ApplicationSettings.
+// Defaults, in the units of the specification. They are the values of the built-in
+// "Default Amber" profile, which is the look the application starts with.
 var DEFAULTS = {
     background: "#000000",
     text: "#ff8100",
-    frame: "#ffffff",
-    curvature: 0.3,
-    cornerRadius: 0.2,
-    margin: 0.5,
+    frame: "#cfcfcf",
+    curvature: 0.2,
+    cornerRadius: 0.1,
+    margin: 0.3,
     windowOpacity: 1.0,
     brightness: 0.5,
     contrast: 0.8,
-    ambientLight: 0.2,
-    bloom: 0.55,
-    saturation: 0.25,
-    chroma: 0.25,
+    ambientLight: 0.3,
+    bloom: 0.6,
+    saturation: 0.2,
+    chroma: 0.2,
     rgbShift: 0.0,
-    staticNoise: 0.12,
+    staticNoise: 0.1,
     flicker: 0.1,
-    horizontalSync: 0.08,
+    horizontalSync: 0.1,
     jitter: 0.2,
-    burnIn: 0.25,
-    frameSize: 0.2,
-    frameShine: 0.2,
-    font: { source: "bundled", name: "Monospace" },
+    burnIn: 0.3,
+    frameSize: 0.1,
+    frameShine: 0.3,
+    font: { source: "bundled", name: "TERMINESS_SCALED" },
     fontWidth: 1.0,
-    lineSpacing: 0,
+    lineSpacing: 0.1,
     blinkingCursor: false,
     // Version 1 wrote the scanline type as "scanlines" and the sweep as "glow".
-    scanlines: "scanline",
+    scanlines: "none",
     glow: 0.2,
     // Version 2 groups lines and fade.
     lines: {
-        type: "scanline",
+        type: "none",
         intensity: 1.0,
         spacing: 1.0,
         sweep: { intensity: 0.2, thickness: 120, speed: 0.15, direction: "down" }

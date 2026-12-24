@@ -16,13 +16,29 @@ are kept in every file, and this fork is distributed under the same license.
 - **Cursor feedback.** The pointer changes shape over tabs, the close and add buttons, the
   empty tab strip, and the text area.
 - **Frameless window** with rounded corners, a custom title bar, and edge resize handles.
+- **Configuration window** (`Ctrl+,`, or the three-line button in the title bar). Pages for
+  colours, screen, lines, fade, noise and text. Every change applies at once, and each
+  control has a reset button. The pages are defined in
+  [app/qml/config/sections.js](app/qml/config/sections.js), so they are easy to change.
+- **Login shell.** With no command given, the terminal starts your login shell as a login
+  shell, so your profile and greeting are the ones you already have.
 - **Profiles described in a public format.** See [docs/profile-format.md](docs/profile-format.md)
-  and the examples in [profiles/](profiles/). The format does not depend on Qt or on any
-  shader language, so other applications can read the same profile files.
+  and the examples in [profiles/](profiles/). Import and export profiles from the
+  configuration window. The format does not depend on Qt or on any shader language, so
+  other applications can read the same profile files.
+- **Reusable configuration code.** See [docs/customizing.md](docs/customizing.md) for how to
+  remove, add or change a page or a control, and how to use the code in another project.
 
 ## Building
 
 The build steps are the same as upstream. See the upstream instructions below.
+
+Tests for the profile format and the configuration pages run with node:
+
+```
+node tests/crtprofile_test.js
+node tests/sections_test.js
+```
 
 ## Upstream README
 

@@ -29,6 +29,9 @@ Menu {
         action: pasteAction
     }
     MenuItem {
+        action: showconfigAction
+    }
+    MenuItem {
         action: showsettingsAction
     }
 

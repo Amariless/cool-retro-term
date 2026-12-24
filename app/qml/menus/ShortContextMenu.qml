@@ -28,4 +28,15 @@ Menu {
     MenuItem {
         action: pasteAction
     }
+    MenuSeparator { }
+    MenuItem {
+        action: newTabAction
+    }
+    MenuItem {
+        action: closeTabAction
+    }
+    MenuSeparator { }
+    MenuItem {
+        action: showconfigAction
+    }
 }

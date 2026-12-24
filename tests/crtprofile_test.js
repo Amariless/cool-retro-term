@@ -105,14 +105,14 @@ test("unknown enums and bad colours fall back to defaults with a warning", funct
     var r = lib.parseProfile({ format: "crt-profile", formatVersion: 2,
         parameters: { text: "amber", lines: { type: "hologram", sweep: { direction: "left" } } } });
     assert.strictEqual(r.settings._fontColor, lib.DEFAULTS.text);
-    assert.strictEqual(r.settings.rasterization, 1);
+    assert.strictEqual(r.settings.rasterization, 0);   // "none", the default
     assert.strictEqual(r.settings.sweepUp, false);
     assert.strictEqual(r.warnings.length, 3);
 });
 
 test("an empty parameters object gives the defaults", function () {
     var s = lib.parseProfile({ format: "crt-profile", formatVersion: 1 }).settings;
-    assert.strictEqual(s.screenCurvature, 0.3);
+    assert.strictEqual(s.screenCurvature, 0.2);
     assert.strictEqual(s.scanlineSpacing, 1);
     assert.strictEqual(s.sweepThickness, 120);
 });

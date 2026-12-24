@@ -216,6 +216,56 @@ QtObject {
         return profile
     }
 
+    // Named access to the settings the configuration window edits (see config/sections.js).
+    // Every key used in sections.js needs an entry here; tests/sections_test.js checks it.
+    property var settingAccessors: ({
+        "_fontColor": { get: function () { return _fontColor }, set: function (v) { _fontColor = v } },
+        "_backgroundColor": { get: function () { return _backgroundColor }, set: function (v) { _backgroundColor = v } },
+        "_frameColor": { get: function () { return _frameColor }, set: function (v) { _frameColor = v } },
+        "saturationColor": { get: function () { return saturationColor }, set: function (v) { saturationColor = v } },
+        "contrast": { get: function () { return contrast }, set: function (v) { contrast = v } },
+        "chromaColor": { get: function () { return chromaColor }, set: function (v) { chromaColor = v } },
+        "rgbShift": { get: function () { return rgbShift }, set: function (v) { rgbShift = v } },
+        "brightness": { get: function () { return brightness }, set: function (v) { brightness = v } },
+        "screenCurvature": { get: function () { return screenCurvature }, set: function (v) { screenCurvature = v } },
+        "_screenRadius": { get: function () { return _screenRadius }, set: function (v) { _screenRadius = v } },
+        "_margin": { get: function () { return _margin }, set: function (v) { _margin = v } },
+        "windowOpacity": { get: function () { return windowOpacity }, set: function (v) { windowOpacity = v } },
+        "_frameSize": { get: function () { return _frameSize }, set: function (v) { _frameSize = v } },
+        "_frameShininess": { get: function () { return _frameShininess }, set: function (v) { _frameShininess = v } },
+        "ambientLight": { get: function () { return ambientLight }, set: function (v) { ambientLight = v } },
+        "bloom": { get: function () { return bloom }, set: function (v) { bloom = v } },
+        "rasterization": { get: function () { return rasterization }, set: function (v) { rasterization = v } },
+        "scanlineIntensity": { get: function () { return scanlineIntensity }, set: function (v) { scanlineIntensity = v } },
+        "scanlineSpacing": { get: function () { return scanlineSpacing }, set: function (v) { scanlineSpacing = v } },
+        "glowingLine": { get: function () { return glowingLine }, set: function (v) { glowingLine = v } },
+        "sweepThickness": { get: function () { return sweepThickness }, set: function (v) { sweepThickness = v } },
+        "sweepSpeed": { get: function () { return sweepSpeed }, set: function (v) { sweepSpeed = v } },
+        "sweepUp": { get: function () { return sweepUp }, set: function (v) { sweepUp = v } },
+        "burnIn": { get: function () { return burnIn }, set: function (v) { burnIn = v } },
+        "fadeDuration": { get: function () { return fadeDuration }, set: function (v) { fadeDuration = v } },
+        "fadeIntensity": { get: function () { return fadeIntensity }, set: function (v) { fadeIntensity = v } },
+        "fadeCurve": { get: function () { return fadeCurve }, set: function (v) { fadeCurve = v } },
+        "staticNoise": { get: function () { return staticNoise }, set: function (v) { staticNoise = v } },
+        "flickering": { get: function () { return flickering }, set: function (v) { flickering = v } },
+        "horizontalSync": { get: function () { return horizontalSync }, set: function (v) { horizontalSync = v } },
+        "jitter": { get: function () { return jitter }, set: function (v) { jitter = v } },
+        "fontWidth": { get: function () { return fontWidth }, set: function (v) { fontWidth = v } },
+        "lineSpacing": { get: function () { return lineSpacing }, set: function (v) { lineSpacing = v } },
+        "blinkingCursor": { get: function () { return blinkingCursor }, set: function (v) { blinkingCursor = v } }
+    })
+
+    function getSetting(key) {
+        var accessor = settingAccessors[key]
+        return accessor ? accessor.get() : undefined
+    }
+
+    function setSetting(key, value) {
+        var accessor = settingAccessors[key]
+        if (accessor)
+            accessor.set(value)
+    }
+
     // Shared profile format (crt-profile, versions 1 and 2): see docs/profile-format.md.
     function applyCrtProfile(s) {
         _backgroundColor = s._backgroundColor
