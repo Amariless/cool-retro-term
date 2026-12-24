@@ -37,6 +37,19 @@
         <file>config/thumbnails/worn-television.jpg</file>
         <file>config/thumbnails/long-persistence.jpg</file>
         <file>config/thumbnails/clean-lcd.jpg</file>
+        <file>config/thumbnails/monochrome-green.jpg</file>
+        <file>config/thumbnails/deep-blue.jpg</file>
+        <file>config/thumbnails/commodore-64.jpg</file>
+        <file>config/thumbnails/commodore-pet.jpg</file>
+        <file>config/thumbnails/apple-ii.jpg</file>
+        <file>config/thumbnails/atari-400.jpg</file>
+        <file>config/thumbnails/ibm-vga-8x16.jpg</file>
+        <file>config/thumbnails/ibm-3278-reborn.jpg</file>
+        <file>config/thumbnails/neon-cyan.jpg</file>
+        <file>config/thumbnails/ghost-terminal.jpg</file>
+        <file>config/thumbnails/plasma.jpg</file>
+        <file>config/thumbnails/boring.jpg</file>
+        <file>config/thumbnails/e-ink.jpg</file>
         <file>images/allNoise512.png</file>
         <file>fonts/fixedsys-excelsior/FSEX301-L2.ttf</file>
         <file>fonts/cozette/CozetteVector.ttf</file>

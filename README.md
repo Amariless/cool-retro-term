@@ -6,7 +6,7 @@ gallery, a configuration window with its own title bar, and several terminal imp
 The fork is distributed under the same license, GNU GPL v3.0 (see [gpl-3.0.txt](gpl-3.0.txt)), and
 the original copyright notices are kept in every file.
 
-![Themes in the gallery](docs/images/themes-montage.png)
+![The 20 themes](docs/images/themes-montage.jpg)
 
 ## What this fork adds
 
@@ -50,23 +50,20 @@ The seven new themes are:
 
 The 13 original profiles are also themes: Monochrome Green, Deep Blue, Commodore 64, Commodore PET,
 Apple ][, Atari 400, IBM VGA 8x16, IBM 3278 Reborn, Neon Cyan, Ghost Terminal, Plasma, Boring and
-E-Ink. They appear in the gallery as miniatures drawn from their settings, so they show colour and
-lines without a screenshot.
+E-Ink.
 
-![Configuration window with the theme in use and a changed theme](docs/images/config-theme-changed.png)
+| Colour Television | Worn Television |
+|---|---|
+| ![Colour Television](docs/images/theme-colour-television.jpg) | ![Worn Television](docs/images/theme-worn-television.jpg) |
 
-*Spanish interface. Amber Monitor is in use; Colour Television is marked Changed, so its own settings stay.*
-
-![The original profiles in the gallery](docs/images/config-original-profiles.png)
-
-*Spanish interface. The original profiles, such as Commodore 64 and Atari 400, are themes too.*
+![The theme gallery, with Amber Monitor in use](docs/images/config-themes.png)
 
 Each configuration page is defined in [app/qml/config/sections.js](app/qml/config/sections.js), so
 pages are easy to change.
 
-![Screen settings page](docs/images/config-screen-section.png)
+![The Lines page of the configuration window](docs/images/config-lines.png)
 
-*Spanish interface. The Screen page: every value in it is saved with the theme in use.*
+*Every value is saved with the theme in use.*
 
 ## Known limits
 
@@ -76,7 +73,7 @@ pages are easy to change.
   by the fork.
 - The Spanish translation covers the configuration window and the theme gallery. Some menus and the
   About dialog are still in English.
-- The fork is tested on Linux with KDE Plasma. The macOS build has not been tested with these changes.
+- The fork is used daily on Arch Linux with KDE Plasma, and it also builds and runs on Fedora 44. The macOS build has not been tested with these changes.
 
 ## Building
 
