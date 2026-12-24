@@ -39,6 +39,8 @@ Makefile*
 # Ubuntu SDk
 *.excludes
 *.json
+# CRT profile examples are part of the project
+!profiles/*.json
 
 # Excludes compiled files
 
