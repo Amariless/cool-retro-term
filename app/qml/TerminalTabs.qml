@@ -18,16 +18,16 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import QtQml.Models
 
+// Pesta\u00f1as: cada una es un TerminalContainer. La barra de pesta\u00f1as se dibuja
+// dentro de la pantalla CRT (ver PreprocessedTerminal.qml), no aqu\u00ed.
 Item {
     id: tabsRoot
 
-    readonly property int innerPadding: 6
+    property int currentIndex: 0
     readonly property string currentTitle: tabsModel.get(currentIndex).title ?? "cool-retro-term"
-    property alias currentIndex: tabBar.currentIndex
     readonly property int count: tabsModel.count
     property size terminalSize: Qt.size(0, 0)
 
@@ -40,7 +40,16 @@ Item {
 
     function addTab() {
         tabsModel.append({ title: "" })
-        tabBar.currentIndex = tabsModel.count - 1
+        currentIndex = tabsModel.count - 1
+    }
+
+    function moveTab(fromTab, toTab) {
+        if (fromTab === toTab || fromTab < 0 || toTab < 0
+                || fromTab >= tabsModel.count || toTab >= tabsModel.count) {
+            return
+        }
+        tabsModel.move(fromTab, toTab, 1)
+        currentIndex = toTab
     }
 
     function closeTab(index) {
@@ -50,7 +59,7 @@ Item {
         }
 
         tabsModel.remove(index)
-        tabBar.currentIndex = Math.min(tabBar.currentIndex, tabsModel.count - 1)
+        currentIndex = Math.min(currentIndex, tabsModel.count - 1)
     }
 
     ListModel {
@@ -59,95 +68,38 @@ Item {
 
     Component.onCompleted: addTab()
 
-    ColumnLayout {
+    StackLayout {
+        id: stack
         anchors.fill: parent
-        spacing: 0
+        currentIndex: tabsRoot.currentIndex
 
-        Rectangle {
-            id: tabRow
-            Layout.fillWidth: true
-            height: rowLayout.implicitHeight
-            color: palette.window
-            visible: tabsModel.count > 1
-
-            RowLayout {
-                id: rowLayout
-                anchors.fill: parent
-                spacing: 0
-
-                TabBar {
-                    id: tabBar
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    focusPolicy: Qt.NoFocus
-
-                    Repeater {
-                        model: tabsModel
-                        TabButton {
-                            id: tabButton
-                            contentItem: RowLayout {
-                                anchors.fill: parent
-                                anchors { leftMargin: innerPadding; rightMargin: innerPadding }
-                                spacing: innerPadding
-
-                                Label {
-                                    text: model.title
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-
-                                ToolButton {
-                                    text: "\u00d7"
-                                    focusPolicy: Qt.NoFocus
-                                    padding: innerPadding
-                                    Layout.alignment: Qt.AlignVCenter
-                                    onClicked: tabsRoot.closeTab(index)
-                                }
-                            }
-                        }
+        Repeater {
+            model: tabsModel
+            TerminalContainer {
+                property bool shouldHaveFocus: terminalWindow.active && StackLayout.isCurrentItem
+                isActive: StackLayout.isCurrentItem
+                onShouldHaveFocusChanged: {
+                    if (shouldHaveFocus) {
+                        activate()
                     }
                 }
+                onTitleChanged: tabsModel.setProperty(index, "title", normalizeTitle(title))
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                onSessionFinished: tabsRoot.closeTab(index)
+                onTerminalSizeChanged: updateTerminalSize()
 
-                ToolButton {
-                    id: addTabButton
-                    text: "+"
-                    focusPolicy: Qt.NoFocus
-                    Layout.fillHeight: true
-                    padding: innerPadding
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: tabsRoot.addTab()
-                }
-            }
-        }
+                tabModel: tabsModel
+                tabCurrent: tabsRoot.currentIndex
+                onTabSelected: function(tab) { tabsRoot.currentIndex = tab }
+                onTabClosed: function(tab) { tabsRoot.closeTab(tab) }
+                onTabMoved: function(fromTab, toTab) { tabsRoot.moveTab(fromTab, toTab) }
+                onTabAdded: tabsRoot.addTab()
 
-        StackLayout {
-            id: stack
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            currentIndex: tabBar.currentIndex
-
-            Repeater {
-                model: tabsModel
-                TerminalContainer {
-                    property bool shouldHaveFocus: terminalWindow.active && StackLayout.isCurrentItem
-                    isActive: StackLayout.isCurrentItem
-                    onShouldHaveFocusChanged: {
-                        if (shouldHaveFocus) {
-                            activate()
-                        }
-                    }
-                    onTitleChanged: tabsModel.setProperty(index, "title", normalizeTitle(title))
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    onSessionFinished: tabsRoot.closeTab(index)
-                    onTerminalSizeChanged: updateTerminalSize()
-
-                    function updateTerminalSize() {
-                        // Every tab will have the same size so we can simply take the first one.
-                        if (index == 0) {
-                            tabsRoot.terminalSize = terminalSize
-                        }
+                function updateTerminalSize() {
+                    // Every tab will have the same size so we can simply take the first one.
+                    if (index == 0) {
+                        tabsRoot.terminalSize = terminalSize
                     }
                 }
             }

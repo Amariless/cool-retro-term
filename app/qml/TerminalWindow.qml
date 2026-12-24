@@ -20,6 +20,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
+import QtQuick.Effects
 
 import "menus"
 
@@ -39,14 +40,45 @@ ApplicationWindow {
 
     visible: false
 
+    // Sin marco del sistema: la barra superior personalizada hace de título.
+    flags: Qt.Window | Qt.FramelessWindowHint
+
     property bool fullscreen: false
     onFullscreenChanged: visibility = (fullscreen ? Window.FullScreen : Window.Windowed)
+
+    function toggleMaximized() {
+        visibility = (visibility === Window.Maximized) ? Window.Windowed : Window.Maximized
+    }
 
     menuBar: WindowMenu { }
 
     property real normalizedWindowScale: 1024 / ((0.5 * width + 0.5 * height))
 
     color: "#00000000"
+
+    // Esquinas redondeadas sin marco del sistema; al maximizar son cuadradas.
+    readonly property bool windowed: visibility === Window.Windowed
+    readonly property real cornerRadius: windowed ? 14 : 0
+
+    // El contenido se recorta con la misma forma redondeada que el borde.
+    contentItem.layer.enabled: true
+    contentItem.layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: cornerMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1.0
+    }
+    Item {
+        id: cornerMask
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        Rectangle {
+            anchors.fill: parent
+            radius: terminalWindow.cornerRadius
+            color: "white"
+        }
+    }
 
     title: terminalTabs.currentTitle
 
@@ -181,6 +213,177 @@ ApplicationWindow {
             terminalSize: terminalTabs.terminalSize
         }
     }
+    // Borde fino de 1 px alrededor de la ventana, con las mismas esquinas redondeadas.
+    Rectangle {
+        anchors.fill: parent
+        z: 20
+        color: "transparent"
+        radius: terminalWindow.cornerRadius
+        border.width: 1
+        border.color: Qt.alpha(appSettings.fontColor, 0.3)
+        antialiasing: true
+    }
+
+    // Barra superior: arrastrar desde la franja de arriba y tres botones sin caja a la derecha.
+    Item {
+        id: dragBar
+        z: 10
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 40
+
+        // Los botones solo aparecen mientras el cursor está en la barra superior.
+        HoverHandler { id: barHover }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            onPressed: terminalWindow.startSystemMove()
+            onDoubleClicked: terminalWindow.toggleMaximized()
+        }
+
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 12
+            opacity: barHover.hovered ? 1.0 : 0.0
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+
+            // Minimizar
+            Item {
+                width: 12
+                height: 12
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 9
+                    height: 1
+                    color: appSettings.fontColor
+                    opacity: minArea.containsMouse ? 1.0 : 0.55
+                }
+                MouseArea {
+                    id: minArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: terminalWindow.showMinimized()
+                }
+            }
+
+            // Maximizar / restaurar
+            Item {
+                width: 12
+                height: 12
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 9
+                    height: 9
+                    color: "transparent"
+                    border.color: appSettings.fontColor
+                    border.width: 1
+                    opacity: maxArea.containsMouse ? 1.0 : 0.55
+                }
+                MouseArea {
+                    id: maxArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: terminalWindow.toggleMaximized()
+                }
+            }
+
+            // Cerrar
+            Item {
+                width: 12
+                height: 12
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 1
+                    rotation: 45
+                    color: appSettings.fontColor
+                    opacity: closeArea.containsMouse ? 1.0 : 0.55
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 1
+                    rotation: -45
+                    color: appSettings.fontColor
+                    opacity: closeArea.containsMouse ? 1.0 : 0.55
+                }
+                MouseArea {
+                    id: closeArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: terminalWindow.close()
+                }
+            }
+        }
+    }
+
+    // Reescalado: al no tener marco, el sistema no ofrece bordes; estas zonas llaman a startSystemResize.
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.left: parent.left; anchors.top: parent.top
+        width: 12; height: 12
+        hoverEnabled: true; cursorShape: Qt.SizeFDiagCursor
+        onPressed: terminalWindow.startSystemResize(Qt.LeftEdge | Qt.TopEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.right: parent.right; anchors.top: parent.top
+        width: 12; height: 12
+        hoverEnabled: true; cursorShape: Qt.SizeBDiagCursor
+        onPressed: terminalWindow.startSystemResize(Qt.RightEdge | Qt.TopEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.left: parent.left; anchors.bottom: parent.bottom
+        width: 12; height: 12
+        hoverEnabled: true; cursorShape: Qt.SizeBDiagCursor
+        onPressed: terminalWindow.startSystemResize(Qt.LeftEdge | Qt.BottomEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.right: parent.right; anchors.bottom: parent.bottom
+        width: 12; height: 12
+        hoverEnabled: true; cursorShape: Qt.SizeFDiagCursor
+        onPressed: terminalWindow.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.leftMargin: 12; anchors.rightMargin: 12
+        height: 6
+        hoverEnabled: true; cursorShape: Qt.SizeVerCursor
+        onPressed: terminalWindow.startSystemResize(Qt.TopEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.leftMargin: 12; anchors.rightMargin: 12
+        height: 6
+        hoverEnabled: true; cursorShape: Qt.SizeVerCursor
+        onPressed: terminalWindow.startSystemResize(Qt.BottomEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+        anchors.topMargin: 12; anchors.bottomMargin: 12
+        width: 6
+        hoverEnabled: true; cursorShape: Qt.SizeHorCursor
+        onPressed: terminalWindow.startSystemResize(Qt.LeftEdge)
+    }
+    MouseArea {
+        z: 40; visible: terminalWindow.windowed
+        anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
+        anchors.topMargin: 12; anchors.bottomMargin: 12
+        width: 6
+        hoverEnabled: true; cursorShape: Qt.SizeHorCursor
+        onPressed: terminalWindow.startSystemResize(Qt.RightEdge)
+    }
+
     onClosing: {
         appRoot.closeWindow(terminalWindow)
     }

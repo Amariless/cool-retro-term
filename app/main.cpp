@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
     app.setOrganizationDomain(QStringLiteral("cool-retro-term"));
     app.setApplicationVersion(appVersion);
 
-    KDSingleApplication singleApp(QStringLiteral("cool-retro-term"));
+    KDSingleApplication singleApp(QStringLiteral("cool-retro-term-custom"));
 
     if (!singleApp.isPrimaryInstance()) {
         if (singleApp.sendMessage("new-window"))
@@ -131,10 +131,13 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("fileIO", &fileIO);
 
     // Manage import paths for Linux and OSX.
-    QStringList importPathList = engine.importPathList();
+    // Las rutas propias van primero: si no, Qt carga el QMLTermWidget del sistema
+    // (/usr/lib/qt6/qml) en lugar del que se compila con esta build.
+    QStringList importPathList;
     importPathList.append(QCoreApplication::applicationDirPath() + "/qmltermwidget");
-    importPathList.append(QCoreApplication::applicationDirPath() + "/../PlugIns");
     importPathList.append(QCoreApplication::applicationDirPath() + "/../../../qmltermwidget");
+    importPathList.append(engine.importPathList());
+    importPathList.append(QCoreApplication::applicationDirPath() + "/../PlugIns");
     engine.setImportPathList(importPathList);
 
     engine.load(QUrl(QStringLiteral ("qrc:/main.qml")));

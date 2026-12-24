@@ -42,6 +42,23 @@ Item{
     property alias kterminal: kterminal
     property bool isActive: false
 
+    // Pestañas dibujadas dentro de la pantalla: entran en la textura del shader CRT.
+    property var tabModel: null
+    property int tabCurrent: 0
+    // La barra siempre ocupa una fila de celda en la parte superior.
+    readonly property int tabBarHeight: Math.ceil(kterminal.fontMetrics.height)
+    signal tabSelected(int tab)
+    signal tabClosed(int tab)
+    signal tabAdded()
+    signal tabMoved(int fromTab, int toTab)
+    // Pestaña que se está arrastrando (-1 si ninguna) y la geometría del arrastre en coordenadas de kterminal.
+    property int dragTab: -1
+    property real dragPointerX: 0
+    property real dragGrabX: 0
+    // Espacio para las pestañas: la barra de "+" queda siempre a la derecha.
+    readonly property real tabsAvailable: kterminal.width - kterminal.fontMetrics.width - addText.implicitWidth
+    readonly property real tabSlot: tabsAvailable / Math.max(1, tabModel ? tabModel.count : 1)
+
     property size terminalSize: kterminal.terminalSize
     property size fontMetrics: kterminal.fontMetrics
 
@@ -93,6 +110,53 @@ Item{
         kterminal.update()
     }
 
+    // Qué hay bajo x en la barra (coordenadas de kterminal): {kind, tab} o null.
+    // kind es "select", "close" o "add".
+    // Usa posiciones de diseño (sin transformaciones), para que la pestaña arrastrada no falsee el cruce.
+    function tabHitAt(x) {
+        for (var i = 0; i < tabRepeater.count; ++i) {
+            var item = tabRepeater.itemAt(i)
+            var left = tabLabels.x + item.x
+            if (x < left || x >= left + item.width)
+                continue
+            return { kind: x >= left + item.closeX ? "close" : "select", tab: i }
+        }
+        var add = tabLabels.x + addTabLabel.x
+        if (x >= add && x < add + addTabLabel.width)
+            return { kind: "add", tab: -1 }
+        return null
+    }
+
+    // Interpreta un clic en la barra de pestañas (x en coordenadas de kterminal).
+    function handleTabClick(x) {
+        var hit = tabHitAt(x)
+        if (!hit)
+            return
+        if (hit.kind === "close") {
+            tabClosed(hit.tab)
+        } else if (hit.kind === "select") {
+            dragTab = hit.tab
+            // Distancia entre el puntero y el borde izquierdo de la pestaña: se mantiene al arrastrar.
+            dragGrabX = x - (tabLabels.x + tabRepeater.itemAt(hit.tab).x)
+            dragPointerX = x
+            tabSelected(hit.tab)
+        } else {
+            tabAdded()
+        }
+    }
+
+    // Arrastrar una pestaña sobre otra la coloca en su posición (x en coordenadas de kterminal).
+    function dragTabTo(x) {
+        if (dragTab < 0)
+            return
+        dragPointerX = x
+        var hit = tabHitAt(x)
+        if (hit && hit.kind !== "add" && hit.tab !== dragTab) {
+            tabMoved(dragTab, hit.tab)
+            dragTab = hit.tab
+        }
+    }
+
     QMLTermWidget {
         id: kterminal
 
@@ -102,12 +166,15 @@ Item{
         property int totalHeight: Math.floor(parent.height / screenScaling)
 
         property int rawWidth: totalWidth - 2 * margin
-        property int rawHeight: totalHeight - 2 * margin
+        property int rawHeight: totalHeight - 2 * margin - terminalContainer.tabBarHeight
 
         textureSize: Qt.size(width / textureResolutionScale, height / textureResolutionScale)
 
         width: ensureMultiple(rawWidth, Screen.devicePixelRatio)
         height: ensureMultiple(rawHeight, Screen.devicePixelRatio)
+
+        // El terminal baja una fila para dejar sitio a la barra de pestañas.
+        y: terminalContainer.tabBarHeight
 
         /** Ensure size is a multiple of factor. This is needed for pixel perfect scaling on highdpi screens. */
         function ensureMultiple(size, factor) {
@@ -124,6 +191,97 @@ Item{
 
             onFinished: {
                 terminalContainer.sessionFinished()
+            }
+        }
+
+        // Barra de pestañas: es hija del terminal, así que el shader CRT la dibuja como al resto del texto.
+        // Queda por encima del área del terminal (y < 0 en coordenadas de kterminal).
+        Item {
+            id: tabStrip
+            x: 0
+            y: -terminalContainer.tabBarHeight
+            width: kterminal.width
+            height: terminalContainer.tabBarHeight
+
+            Rectangle {
+                anchors.fill: parent
+                color: appSettings.backgroundColor
+            }
+
+            Row {
+                id: tabLabels
+                anchors.verticalCenter: parent.verticalCenter
+                x: kterminal.fontMetrics.width
+                spacing: 0
+
+                // Las pestañas vecinas se deslizan para dejar sitio a la que se arrastra.
+                move: Transition {
+                    NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutCubic }
+                }
+
+                Repeater {
+                    id: tabRepeater
+                    model: terminalContainer.tabModel
+
+                    Rectangle {
+                        id: tabLabel
+                        required property int index
+                        required property string title
+                        readonly property bool current: index === terminalContainer.tabCurrent
+                        // Zona de la × (en coordenadas de la pestaña), usada para detectar el clic de cierre.
+                        readonly property real closeX: closeText.x
+                        readonly property color textColor: current ? appSettings.backgroundColor : appSettings.fontColor
+
+                        height: tabStrip.height
+                        // Cada pestaña toma su ancho natural, o un reparto igual si no caben todas.
+                        width: Math.max(closeText.implicitWidth + 2 * kterminal.fontMetrics.width,
+                                        Math.min(titleText.implicitWidth + closeText.implicitWidth, terminalContainer.tabSlot))
+                        color: current ? appSettings.fontColor : "transparent"
+
+                        // La pestaña arrastrada sigue al puntero por encima de las demás.
+                        readonly property bool dragged: terminalContainer.dragTab === index
+                        z: dragged ? 1 : 0
+                        transform: Translate {
+                            x: tabLabel.dragged
+                               ? (terminalContainer.dragPointerX - terminalContainer.dragGrabX - tabLabels.x) - tabLabel.x
+                               : 0
+                        }
+
+                        Text {
+                            id: titleText
+                            x: 0
+                            width: tabLabel.width - closeText.implicitWidth
+                            elide: Text.ElideRight
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: " " + (tabLabel.title !== "" ? tabLabel.title : "shell")
+                            font: kterminal.font
+                            color: tabLabel.textColor
+                        }
+                        Text {
+                            id: closeText
+                            x: tabLabel.width - closeText.implicitWidth
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: " × "
+                            font: kterminal.font
+                            color: tabLabel.textColor
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: addTabLabel
+                    height: tabStrip.height
+                    width: addText.implicitWidth
+                    color: "transparent"
+
+                    Text {
+                        id: addText
+                        anchors.centerIn: parent
+                        text: " + "
+                        font: kterminal.font
+                        color: appSettings.fontColor
+                    }
+                }
             }
         }
 
@@ -170,7 +328,9 @@ Item{
             // Retrieve the variable set in main.cpp if arguments are passed.
             if (defaultCmd) {
                 ksession.setShellProgram(defaultCmd);
-                ksession.setArgs(defaultCmdArgs);
+                // Sin argumentos extra, defaultCmdArgs llega como undefined y setArgs lanza excepción
+                // antes de startShellProgram(): la terminal queda muda y el borrado imprime ^H.
+                ksession.setArgs(defaultCmdArgs ? defaultCmdArgs : []);
             } else if (appSettings.useCustomCommand) {
                 var args = Utils.tokenizeCommandLine(appSettings.customCommand);
                 ksession.setShellProgram(args[0]);
@@ -218,7 +378,11 @@ Item{
 
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         anchors.fill: parent
-        cursorShape: kterminal.terminalUsesMouse ? Qt.ArrowCursor : Qt.IBeamCursor
+        // Con hover activo el cursor reacciona al puntero; ver cursorAt().
+        hoverEnabled: true
+        property real hoverX: -1
+        property real hoverY: -1
+        cursorShape: cursorAt(hoverX, hoverY)
         onWheel: function(wheel) {
             if (wheel.modifiers & Qt.ControlModifier) {
                wheel.angleDelta.y > 0 ? zoomIn.trigger() : zoomOut.trigger();
@@ -233,20 +397,61 @@ Item{
         }
         onPressed: function(mouse) {
             kterminal.forceActiveFocus()
+            var strip = correctDistortion(mouse.x, mouse.y);
+            if (strip.y < 0) {
+                if (mouse.button == Qt.LeftButton)
+                    terminalContainer.handleTabClick(strip.x);
+                return;
+            }
             if ((!kterminal.terminalUsesMouse || mouse.modifiers & Qt.ShiftModifier) && mouse.button == Qt.RightButton) {
                 contextmenu.popup();
             } else {
                 var coord = correctDistortion(mouse.x, mouse.y);
-                kterminal.simulateMousePress(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers)
+                // Un clic que empieza en el marco (p. ej. al redimensionar) no debe crear selección.
+                pressStartedInside = insideTerminal(coord);
+                if (pressStartedInside)
+                    kterminal.simulateMousePress(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers)
             }
         }
         onReleased: function(mouse) {
+            if (mouse.button === Qt.LeftButton)
+                terminalContainer.dragTab = -1;
             var coord = correctDistortion(mouse.x, mouse.y);
-            kterminal.simulateMouseRelease(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
+            if (pressStartedInside || mouse.buttons === 0) {
+                kterminal.simulateMouseRelease(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
+            }
+            if (mouse.buttons === 0)
+                pressStartedInside = false;
         }
         onPositionChanged: function(mouse) {
+            hoverX = mouse.x;
+            hoverY = mouse.y;
+            if (terminalContainer.dragTab >= 0 && (mouse.buttons & Qt.LeftButton)) {
+                terminalContainer.dragTabTo(correctDistortion(mouse.x, mouse.y).x);
+                return;
+            }
+            // Sin botones solo es hover: no se envía al terminal.
+            if (mouse.buttons === 0)
+                return;
+            if (mouse.buttons !== 0 && !pressStartedInside)
+                return;
             var coord = correctDistortion(mouse.x, mouse.y);
             kterminal.simulateMouseMove(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
+        }
+
+        property bool pressStartedInside: false
+
+        // Cursor según lo que hay debajo: mano en pestañas, × y +; flecha en la barra vacía; texto en el terminal.
+        function cursorAt(x, y) {
+            var c = correctDistortion(x, y);
+            if (c.y < 0)
+                return tabHitAt(c.x) ? Qt.PointingHandCursor : Qt.ArrowCursor;
+            return kterminal.terminalUsesMouse ? Qt.ArrowCursor : Qt.IBeamCursor;
+        }
+
+        function insideTerminal(coord) {
+            return coord.x >= 0 && coord.x <= kterminal.totalWidth
+                && coord.y >= 0 && coord.y <= kterminal.totalHeight;
         }
 
         function correctDistortion(x, y) {
@@ -261,8 +466,9 @@ Item{
                     * appSettings.screenCurvature * appSettings.screenCurvatureSize
                     * terminalWindow.normalizedWindowScale;
 
+            // Y se devuelve en coordenadas de kterminal: la barra de pestañas queda con y < 0.
             return Qt.point((x - cc.width  * (1+distortion) * distortion) * (kterminal.totalWidth),
-                           (y - cc.height * (1+distortion) * distortion) * (kterminal.totalHeight))
+                           (y - cc.height * (1+distortion) * distortion) * (kterminal.totalHeight) - terminalContainer.tabBarHeight)
         }
     }
     ShaderEffectSource{
@@ -272,7 +478,7 @@ Item{
         wrapMode: ShaderEffectSource.Repeat
         visible: false
         textureSize: Qt.size(kterminal.totalWidth * scaleTexture, kterminal.totalHeight * scaleTexture)
-        sourceRect: Qt.rect(-kterminal.margin, -kterminal.margin, kterminal.totalWidth, kterminal.totalHeight)
+        sourceRect: Qt.rect(-kterminal.margin, -kterminal.margin - terminalContainer.tabBarHeight, kterminal.totalWidth, kterminal.totalHeight)
     }
 
     Item {

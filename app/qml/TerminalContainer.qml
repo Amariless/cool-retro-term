@@ -28,6 +28,14 @@ ShaderTerminal {
     property bool isActive: false
     signal sessionFinished()
 
+    // Estado de las pestañas, que se dibuja dentro de la pantalla.
+    property var tabModel: null
+    property int tabCurrent: 0
+    signal tabSelected(int tab)
+    signal tabClosed(int tab)
+    signal tabMoved(int fromTab, int toTab)
+    signal tabAdded()
+
     property bool loadBloomEffect: appSettings.bloom > 0 || appSettings._frameShininess > 0
 
     id: mainShader
@@ -47,6 +55,13 @@ ShaderTerminal {
         anchors.fill: parent
         isActive: mainShader.isActive
         onSessionFinished: mainShader.sessionFinished()
+
+        tabModel: mainShader.tabModel
+        tabCurrent: mainShader.tabCurrent
+        onTabSelected: mainShader.tabSelected(tab)
+        onTabClosed: mainShader.tabClosed(tab)
+        onTabMoved: function(fromTab, toTab) { mainShader.tabMoved(fromTab, toTab) }
+        onTabAdded: mainShader.tabAdded()
     }
 
     function activate() {
