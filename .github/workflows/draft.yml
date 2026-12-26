@@ -1,0 +1,36 @@
+name: Draft release
+
+# Puts the packages of a finished "Packages" run in a draft release, with their checksums.
+# Look at the pictures of that run first; publishing the draft is done by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Number of the "Packages" run
+        required: true
+      version:
+        description: Version number, for example 1.0.0
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+      TAG: custom-${{ inputs.version }}
+    steps:
+      - run: |
+          gh run download "$RUN" -p 'linux-*' -p macos -D in
+          mkdir out && find in -type f -exec mv -t out {} +
+          cd out && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
+      - run: |
+          commit=$(gh run view "$RUN" --json headSha --jq .headSha)
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --draft --target "$commit" --title "Custom fork ${TAG#custom-}" --notes ""
+          gh release upload "$TAG" out/* --clobber
