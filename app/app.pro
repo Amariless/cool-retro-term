@@ -1,6 +1,8 @@
 QT += qml quick widgets sql quickcontrols2
 TARGET = cool-retro-term
-APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
+# CRT_VERSION in the environment wins (packages); otherwise git names the build.
+APP_VERSION = $$(CRT_VERSION)
+isEmpty(APP_VERSION): APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
 isEmpty(APP_VERSION): APP_VERSION = "unknown"
 DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
 

@@ -1,129 +1,129 @@
-name: Release
+# Builds every package, opens each one on several distributions and leaves the
+# files as artifacts. The release itself is published by hand from them.
+name: Packages
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
-    tags:
-      - '*'
+    inputs:
+      version:
+        description: Version number, for example 1.0.0
+        required: true
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
 
 jobs:
-  build-appimage:
-    name: Build (Linux, AppImage)
-    runs-on: ubuntu-22.04
+  linux:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-22.04, host: linux, qt: linux_gcc_64 }
+          # Qt for ARM is built on Ubuntu 24.04.
+          - { arch: aarch64, os: ubuntu-24.04-arm, host: linux_arm64, qt: linux_gcc_arm64 }
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install build deps
+        with: { submodules: recursive }
+      - name: Tests
+        run: for t in tests/*_test.js; do node "$t" || exit 1; done
+      - name: Tools
         run: |
-          sudo apt update
-          sudo apt install -y build-essential rsync wget
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+          sudo apt-get update -q
+          sudo apt-get install -yq rpm libgl-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxcb-randr0 libwayland-client0 \
+            libwayland-cursor0 libwayland-egl1 libwayland-server0 libegl1 libopengl0
+      - uses: jurplel/install-qt-action@v4
         with:
-          version: 6.10.0
-          dir: ..
+          version: 6.10.1
+          host: ${{ matrix.host }}
+          arch: ${{ matrix.qt }}
           modules: qt5compat qtshadertools
-          setup-python: false
           cache: true
+      - run: packaging/linux/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: 'linux-${{ matrix.arch }}', path: dist, retention-days: 3 }
 
-      - name: Build AppImage
+  arch:
+    name: Arch package
+    needs: linux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux-x86_64, path: dist }
+      - run: |
+          chmod -R a+rwX .
+          docker run -e VERSION -v "$PWD":/src archlinux:latest bash -c '
+            pacman -Syu --noconfirm --needed base-devel >/dev/null && useradd -m b && cd /src && runuser -u b -- env VERSION=$VERSION packaging/linux/build-arch.sh'
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-arch, path: dist/*.pkg.tar.zst, retention-days: 3 }
+
+  test:
+    name: ${{ matrix.image }} ${{ matrix.arch }}
+    needs: arch
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64]
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'debian:12', 'debian:13', 'fedora:43', 'fedora:44', 'opensuse/tumbleweed',
+                'opensuse/leap:16.0', 'almalinux:9', 'archlinux:latest']
+        include:
+          - { arch: aarch64, image: 'ubuntu:24.04' }
+          - { arch: aarch64, image: 'debian:13' }
+          - { arch: aarch64, image: 'fedora:44' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'linux-*', path: all }
+      - run: |
+          mkdir dist out
+          cp all/linux-${{ matrix.arch }}/* dist/
+          [ ${{ matrix.arch }} != x86_64 ] || cp all/linux-arch/* dist/
+          docker run --shm-size 512m -v "$PWD/dist":/dist:ro -v "$PWD/out":/out \
+            -v "$PWD/packaging/linux/test-in-distro.sh":/t.sh:ro ${{ matrix.image }} bash /t.sh
+      - name: Pictures
+        if: always()
         run: |
-          ./scripts/build-appimage.sh
+          sudo apt-get install -yq imagemagick >/dev/null
+          n=$(tr ':/.' '---' <<< "${{ matrix.image }}-${{ matrix.arch }}")
+          echo "n=$n" >> "$GITHUB_ENV"
+          mkdir shots
+          for f in out/*.xwd; do convert "xwd:$f" -resize 550x "shots/$n-$(basename "$f" .xwd).jpg"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ env.n }}', path: shots, retention-days: 3 }
 
-      - name: Collect artifact
-        run: |
-          mkdir -p release
-          mv ./*.AppImage release/
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cool-retro-term-appimage
-          path: ./release/*
-
-  build-dmg:
-    name: Build (macOS, DMG)
+  macos:
+    name: macOS
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: 6.10.*
-          modules: qt5compat qtshadertools
-          setup-python: true
-          python-version: '3.11'
-          cache: true
-
-      - name: Build DMG
+        with: { submodules: recursive }
+      - uses: jurplel/install-qt-action@v4
+        with: { version: 6.10.1, modules: qt5compat qtshadertools, cache: true }
+      - run: CRT_VERSION="custom-$VERSION" ./scripts/build-dmg.sh
+      - name: Open it
         run: |
-          JOBS="$(sysctl -n hw.ncpu)"
-          ./scripts/build-dmg.sh
-
-      - name: Collect artifact
-        run: |
-          mkdir -p release
-          mv ./*.dmg release/
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cool-retro-term-dmg
-          path: ./release/*
-
-  release:
-    name: Create Release
-    runs-on: ubuntu-22.04
-    needs:
-      - build-appimage
-      - build-dmg
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Download AppImage
-        uses: actions/download-artifact@v4
-        with:
-          name: cool-retro-term-appimage
-          path: ./release
-
-      - name: Download DMG
-        uses: actions/download-artifact@v4
-        with:
-          name: cool-retro-term-dmg
-          path: ./release
-
-      - name: Update rolling tag
-        if: startsWith(github.ref, 'refs/heads/')
-        run: |
-          git tag -f rolling
-          git push -f origin rolling
-
-      - name: Publish rolling release
-        if: startsWith(github.ref, 'refs/heads/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: rolling
-          name: Rolling Release
-          prerelease: true
-          files: ./release/*
-
-      - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: ./release/*
+          mkdir dist shots
+          mv ./*.dmg "dist/cool-retro-term-custom-$VERSION-macos.dmg"
+          hdiutil attach -quiet -mountpoint /tmp/dmg dist/*.dmg
+          cp -R /tmp/dmg/cool-retro-term.app /tmp/
+          file /tmp/cool-retro-term.app/Contents/MacOS/cool-retro-term
+          /tmp/cool-retro-term.app/Contents/MacOS/cool-retro-term -e /bin/sh -c 'ls /; echo ok > /tmp/shell-ok; sleep 100' > app.log 2>&1 & p=$!
+          sleep 20
+          screencapture -x shots/macos.png || true
+          cat app.log
+          kill -0 $p && test -f /tmp/shell-ok
+          kill $p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: macos, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-macos, path: shots, retention-days: 3 }

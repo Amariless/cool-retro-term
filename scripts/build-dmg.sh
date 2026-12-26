@@ -24,7 +24,7 @@ mkdir -p "$BUILD_DIR"
 rm -f "$BUILD_DIR/${APP%.app}.dmg"
 pushd "$BUILD_DIR"
 
-"$QT_BIN/qmake" CONFIG+=release "$REPO_ROOT/cool-retro-term.pro"
+"$QT_BIN/qmake" CONFIG+=release QMAKE_APPLE_DEVICE_ARCHS="x86_64 arm64" "$REPO_ROOT/cool-retro-term.pro"
 make -j"$JOBS"
 
 PLUGIN_DST="$APP/Contents/PlugIns/qmltermwidget"

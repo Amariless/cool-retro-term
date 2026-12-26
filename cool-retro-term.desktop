@@ -1,7 +1,9 @@
 [Desktop Entry]
 Comment=Use the command line the old way
 Exec=cool-retro-term
+Comment[es]=La línea de órdenes, a la antigua
 GenericName=Terminal emulator
+GenericName[es]=Terminal
 Icon=cool-retro-term
 Name=Cool Retro Term
 Categories=System;TerminalEmulator;
@@ -13,4 +15,5 @@ Actions=NewWindow;
 
 [Desktop Action NewWindow]
 Name=New Window
+Name[es]=Nueva ventana
 Exec=cool-retro-term
