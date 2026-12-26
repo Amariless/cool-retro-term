@@ -25,6 +25,7 @@ import QMLTermWidget 2.0
 
 import "menus"
 import "utils.js" as Utils
+import "tabtitle.js" as TabTitle
 
 Item{
     id: terminalContainer
@@ -128,6 +129,8 @@ Item{
     }
 
     // Interpreta un clic en la barra de pestañas (x en coordenadas de kterminal).
+    // La pestaña se elige al soltar (endTabDrag): si se eligiera al pulsar, este terminal quedaría
+    // oculto, perdería el ratón y no se podría arrastrar una pestaña inactiva.
     function handleTabClick(x) {
         var hit = tabHitAt(x)
         if (!hit)
@@ -139,10 +142,17 @@ Item{
             // Distancia entre el puntero y el borde izquierdo de la pestaña: se mantiene al arrastrar.
             dragGrabX = x - (tabLabels.x + tabRepeater.itemAt(hit.tab).x)
             dragPointerX = x
-            tabSelected(hit.tab)
         } else {
             tabAdded()
         }
+    }
+
+    function endTabDrag() {
+        if (dragTab < 0)
+            return
+        var tab = dragTab
+        dragTab = -1
+        tabSelected(tab)
     }
 
     // Arrastrar una pestaña sobre otra la coloca en su posición (x en coordenadas de kterminal).
@@ -231,12 +241,15 @@ Item{
                         // Zona de la × (en coordenadas de la pestaña), usada para detectar el clic de cierre.
                         readonly property real closeX: closeText.x
                         readonly property color textColor: current ? appSettings.backgroundColor : appSettings.fontColor
+                        readonly property color fillColor: current ? appSettings.fontColor : appSettings.backgroundColor
+                        // Primeras palabras del título; el resto se desvanece.
+                        readonly property var shortTitle: TabTitle.shorten(title !== "" ? title : "shell")
 
                         height: tabStrip.height
                         // Cada pestaña toma su ancho natural, o un reparto igual si no caben todas.
                         width: Math.max(closeText.implicitWidth + 2 * kterminal.fontMetrics.width,
                                         Math.min(titleText.implicitWidth + closeText.implicitWidth, terminalContainer.tabSlot))
-                        color: current ? appSettings.fontColor : "transparent"
+                        color: fillColor
 
                         // La pestaña arrastrada sigue al puntero por encima de las demás.
                         readonly property bool dragged: terminalContainer.dragTab === index
@@ -251,11 +264,24 @@ Item{
                             id: titleText
                             x: 0
                             width: tabLabel.width - closeText.implicitWidth
-                            elide: Text.ElideRight
+                            clip: true
+                            textFormat: Text.PlainText
                             anchors.verticalCenter: parent.verticalCenter
-                            text: " " + (tabLabel.title !== "" ? tabLabel.title : "shell")
+                            text: " " + tabLabel.shortTitle.text
                             font: kterminal.font
                             color: tabLabel.textColor
+                        }
+                        Rectangle {
+                            // El corte del título se funde con el color de la pestaña.
+                            visible: tabLabel.shortTitle.faded || titleText.implicitWidth > titleText.width + 1
+                            anchors.right: titleText.right
+                            width: Math.min(titleText.width, 4 * kterminal.fontMetrics.width)
+                            height: parent.height
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: Qt.alpha(tabLabel.fillColor, 0) }
+                                GradientStop { position: 1.0; color: tabLabel.fillColor }
+                            }
                         }
                         Text {
                             id: closeText
@@ -415,7 +441,7 @@ Item{
         }
         onReleased: function(mouse) {
             if (mouse.button === Qt.LeftButton)
-                terminalContainer.dragTab = -1;
+                terminalContainer.endTabDrag();
             var coord = correctDistortion(mouse.x, mouse.y);
             if (pressStartedInside || mouse.buttons === 0) {
                 kterminal.simulateMouseRelease(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
@@ -437,6 +463,11 @@ Item{
                 return;
             var coord = correctDistortion(mouse.x, mouse.y);
             kterminal.simulateMouseMove(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
+        }
+
+        onCanceled: {
+            terminalContainer.dragTab = -1;
+            pressStartedInside = false;
         }
 
         property bool pressStartedInside: false

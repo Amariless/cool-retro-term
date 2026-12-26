@@ -104,6 +104,7 @@ ApplicationWindow {
                           "Author: ") + "Filippo Scognamiglio\n" + qsTr(
                           "Email: ") + "flscogna@gmail.com\n" + qsTr(
                           "Source: ") + "https://github.com/Swordfish90/cool-retro-term\n"
+                          + qsTr("This fork: ") + "https://github.com/Amariless/cool-retro-term\n"
             }
         }
     }

@@ -49,7 +49,13 @@ Item {
             return
         }
         tabsModel.move(fromTab, toTab, 1)
-        currentIndex = toTab
+        // The tab in use stays in use, wherever the move leaves it.
+        if (currentIndex === fromTab)
+            currentIndex = toTab
+        else if (fromTab < currentIndex && toTab >= currentIndex)
+            currentIndex -= 1
+        else if (fromTab > currentIndex && toTab <= currentIndex)
+            currentIndex += 1
     }
 
     function closeTab(index) {
@@ -59,7 +65,11 @@ Item {
         }
 
         tabsModel.remove(index)
-        currentIndex = Math.min(currentIndex, tabsModel.count - 1)
+        // Closing a tab placed before the one in use must not switch tabs.
+        if (index < currentIndex)
+            currentIndex -= 1
+        else
+            currentIndex = Math.min(currentIndex, tabsModel.count - 1)
     }
 
     ListModel {
